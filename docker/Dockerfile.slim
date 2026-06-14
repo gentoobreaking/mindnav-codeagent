@@ -1,0 +1,34 @@
+ARG REQUIREMENTS_FILE=requirements.txt
+
+FROM python:3.11-slim AS builder
+
+ARG REQUIREMENTS_FILE
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential git && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY ${REQUIREMENTS_FILE} ./requirements.txt
+COPY requirements-core.txt ./requirements-core.txt
+RUN uv pip install --system --no-cache -r requirements.txt
+
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+
+COPY engine/ ./engine/
+COPY interface/ ./interface/
+COPY frontend_api/ ./frontend_api/
+COPY config/ ./config/
+COPY scripts/ ./scripts/
+ENV PYTHONPATH=/app
+ENV CFLAGS="-O3 -march=native"
+ENV CXXFLAGS="-O3 -march=native"
+
+CMD ["python3", "interface/tg_bot.py"]

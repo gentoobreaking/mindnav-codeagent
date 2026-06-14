@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #667eea;
+  --color-primary-hover: #5a6fd6;
+  --color-success: #27ae60;
+  --color-warning: #f39c12;
+  --color-danger: #e74c3c;
+  --color-muted: #95a5a6;
+  --color-card-total: #667eea;
+  --color-card-done: #27ae60;
+  --color-card-progress: #f39c12;
+  --color-card-pending: #95a5a6;
+  --color-card-skip: #e74c3c;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+}
+
+:root {
+  --bg-page: #f0f2f5;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --bg-hover: #e9ecef;
+  --text-primary: #333333;
+  --text-secondary: #666666;
+  --text-muted: #999999;
+  --border-color: #eeeeee;
+  --border-strong: #dddddd;
+  --header-bg: #ffffff;
+  --active-color: #667eea;
+  
+  --status-done-bg: #d5f5e3;
+  --status-done-text: #1e8449;
+  --status-progress-bg: #fef9e7;
+  --status-progress-text: #b7950b;
+  --status-pending-bg: #eaeded;
+  --status-pending-text: #7f8c8d;
+}
+
+[data-theme="dark"] {
+  --bg-page: #1a1b1e;
+  --bg-card: #25262b;
+  --bg-input: #2c2e33;
+  --bg-hover: #373a40;
+  --text-primary: #c1c2c5;
+  --text-secondary: #909296;
+  --text-muted: #5c5f66;
+  --border-color: #373a40;
+  --border-strong: #444;
+  --header-bg: #25262b;
+  --active-color: #4dabf7;
+
+  --status-done-bg: #1e3a29;
+  --status-done-text: #4ade80;
+  --status-progress-bg: #3e361a;
+  --status-progress-text: #facc15;
+  --status-pending-bg: #2d2f33;
+  --status-pending-text: #94a3b8;
+}
+
+[data-theme="nord"] {
+  --bg-page: #eceff4;
+  --bg-card: #e5e9f0;
+  --bg-input: #e5e9f0;
+  --bg-hover: #c0c8d8;
+  --text-primary: #2e3440;
+  --text-secondary: #3b4252;
+  --text-muted: #7b88a1;
+  --border-color: #d8dee9;
+  --border-strong: #c0c8d8;
+  --header-bg: #e5e9f0;
+  --active-color: #5e81ac;
+
+  --status-done-bg: #a3be8c33;
+  --status-done-text: #a3be8c;
+  --status-progress-bg: #ebcb8b33;
+  --status-progress-text: #ebcb8b;
+  --status-pending-bg: #4c566a33;
+  --status-pending-text: #d8dee9;
+}
+
+[data-theme="nord"] {
+  --bg-page: #eceff4;
+  --bg-card: #e5e9f0;
+  --bg-input: #d8dee9;
+  --bg-hover: #88c0d0;
+  --text-primary: #2e3440;
+  --text-secondary: #3b4252;
+  --text-muted: #4c566a;
+  --border-color: #d8dee9;
+  --border-strong: #81a1c1;
+  --header-bg: #e5e9f0;
+  --active-color: #5e81ac;
+}
+
+[data-theme="catppuccin"] {
+  --bg-page: #eff1f5;
+  --bg-card: #e6e9ef;
+  --bg-input: #dce0e8;
+  --bg-hover: #ccd0da;
+  --text-primary: #4c4f69;
+  --text-secondary: #5c5f77;
+  --text-muted: #6c6f85;
+  --border-color: #ccd0da;
+  --border-strong: #9ca0b0;
+  --header-bg: #e6e9ef;
+  --active-color: #ea76cb;
+}
+
+/* Handled via inline JS onMouseEnter/Leave in Layout.tsx */
+

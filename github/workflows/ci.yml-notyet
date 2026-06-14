@@ -1,0 +1,73 @@
+name: MindNav CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, dev ]
+  workflow_dispatch:
+    inputs:
+      bump_type:
+        description: '版本遞增類型'
+        required: true
+        default: 'patch'
+        options:
+          - patch
+          - minor
+          - major
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests
+        run: python -m pytest tests/ engine/tests/ -v --timeout=60
+
+  build-and-tag:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Bump version and tag
+        id: bump
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
+          VERSION=$(echo $LATEST_TAG | sed 's/v//')
+          IFS=. read -r major minor patch <<< "$VERSION"
+          if [ "${{ github.event.inputs.bump_type }}" == "major" ]; then
+            NEW_VERSION="v$((major + 1)).0.0"
+          elif [ "${{ github.event.inputs.bump_type }}" == "minor" ]; then
+            NEW_VERSION="v$major.$((minor + 1)).0"
+          else
+            NEW_VERSION="v$major.$minor.$((patch + 1))"
+          fi
+          echo "New Version: $NEW_VERSION"
+          echo "NEW_VERSION=$NEW_VERSION" >> $GITHUB_ENV
+          git tag $NEW_VERSION
+          git push origin $NEW_VERSION
+
+      - name: Build and Push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: docker/Dockerfile.slim
+          platforms: linux/amd64,linux/arm64
+          push: false
+          build-args: |
+            VERSION=${{ env.NEW_VERSION }}
+          tags: mindnav/codeagent:${{ env.NEW_VERSION }}

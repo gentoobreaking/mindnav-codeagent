@@ -1,0 +1,74 @@
+[build-system]
+requires = ["setuptools>=64.0"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "mindnav-codeagent"
+version = "0.1.0"
+description = "Multi-agent code generation system with supervisor, tools, and kanban"
+requires-python = ">=3.10"
+dependencies = [
+    "python-dotenv>=1.0.0,<2.0.0",
+    "pydantic>=2.0.0,<3.0.0",
+    "requests>=2.31.0,<3.0.0",
+    "PyYAML>=6.0,<7.0",
+    "tiktoken>=0.7.0,<1.0.0",
+    "pathspec>=0.12.0,<2.0.0",
+    "watchdog>=4.0.0,<7.0.0",
+    "langchain>=0.3.0,<0.4.0",
+    "langchain-core>=0.3.0,<0.4.0",
+    "langchain-community>=0.3.0,<0.4.0",
+    "langchain-openai>=0.3.0,<0.4.0",
+    "langchain-huggingface>=0.3.0,<0.4.0",
+    "langgraph>=0.6.0,<0.7.0",
+    "langgraph-checkpoint>=2.0.0,<3.0.0",
+    "langgraph-checkpoint-redis>=0.1.0,<0.2.0",
+    "redis>=5.0.0,<7.0.0",
+    "aiohttp>=3.9.0,<4.0.0",
+    "httpx>=0.27.0,<1.0.0",
+]
+
+[project.optional-dependencies]
+bot = [
+    "beautifulsoup4>=4.12.0,<5.0.0",
+    "readability-lxml>=0.8.0,<1.0.0",
+    "html2text>=2024.0.0,<2026.0.0",
+    "tavily-python>=0.3.0,<1.0.0",
+    "python-telegram-bot>=20.0.0,<23.0.0",
+    "rank-bm25>=0.2.0,<1.0.0",
+]
+worker = [
+    "beautifulsoup4>=4.12.0,<5.0.0",
+    "readability-lxml>=0.8.0,<1.0.0",
+    "html2text>=2024.0.0,<2026.0.0",
+    "tavily-python>=0.3.0,<1.0.0",
+    "rank-bm25>=0.2.0,<1.0.0",
+    "redisvl>=0.1.0,<1.0.0",
+]
+frontend = [
+    "fastapi>=0.100.0,<1.0.0",
+    "uvicorn>=0.20.0,<1.0.0",
+]
+dev = [
+    "pytest>=8.0.0,<9.0.0",
+    "pytest-asyncio>=0.21.0,<1.0.0",
+    "ruff>=0.5.0,<1.0.0",
+]
+all = [
+    "mindnav-codeagent[bot,worker,frontend,dev]",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "N", "B", "SIM"]
+
+[tool.setuptools.packages.find]
+include = ["engine*", "interface*", "config*"]

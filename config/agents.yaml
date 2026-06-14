@@ -1,0 +1,305 @@
+providers:
+  nvidia:
+    api_url: https://integrate.api.nvidia.com/v1
+  hf:
+    api_url: https://api-inference.huggingface.co/v1
+fallback:
+  default:
+  - nvidia:deepseek-ai/deepseek-v4-flash
+  - nvidia:deepseek-ai/deepseek-v4-pro
+  - nvidia:mistralai/mistral-medium-3.5-128b
+  - nvidia:meta/llama-4-maverick-17b-128e-instruct
+  - nvidia:moonshotai/kimi-k2.6
+  - nvidia:z-ai/glm-5.1
+  - nvidia:google/gemma-3n-e4b-it
+  - nvidia:google/gemma-3n-e2b-it
+  - nvidia:google/gemma-2-2b-it
+  - hf:microsoft/Phi-3-mini-4k-instruct
+  - hf:Qwen/Qwen2.5-Coder-1.5B-Instruct
+  - nvidia:qwen/qwen3-coder-480b-a35b-instruct
+agents:
+  po:
+    role: po
+    mode: primary
+    description: "產品負責人 — 分析需求、撰寫使用者故事、定義驗收標準"
+    model: nvidia:mistralai/mistral-medium-3.5-128b
+    permissions:
+      read: allow
+      write: deny
+      edit: deny
+      grep_file: allow
+      glob_file: allow
+    authorized_skills:
+    - requirement_analysis
+  pm:
+    role: pm
+    mode: primary
+    description: "專案經理 — 拆解任務、協調資源、產出報告、標記 FINISHED 結案"
+    model: nvidia:minimaxai/minimax-m2.7
+    permissions:
+      read: allow
+      write: deny
+      edit: deny
+      grep_file: allow
+      glob_file: allow
+      todo_create: allow
+      todo_update: allow
+      todo_list: allow
+    authorized_skills:
+    - delegation_skill
+    - report_skill
+  architect:
+    role: architect
+    mode: primary
+    description: "系統架構師 — 技術選型、設計系統架構、產出 TechSpec 與 ADR"
+    model: nvidia:minimaxai/minimax-m2.7
+    permissions:
+      read: allow
+      write: allow
+      edit: deny
+      grep_file: allow
+      glob_file: allow
+    authorized_skills:
+    - design_review
+    - tech_selection
+  coder:
+    role: coder
+    mode: primary
+    description: "開發者 — 實作功能、修改程式碼、執行測試，可呼叫所有工具"
+    model: nvidia:minimaxai/minimax-m2.7
+    permissions:
+      read: allow
+      write: allow
+      edit: allow
+      bash: allow
+      grep_file: allow
+      glob_file: allow
+      apply_patch: allow
+      todo_create: allow
+      todo_update: allow
+      todo_list: allow
+      ask_question: allow
+      search_web_templates: allow
+      scrape_web_page: allow
+      github_browse_repo: allow
+      git_audit: allow
+      rollback_skill: allow
+      trigger_skill: allow
+    authorized_skills:
+    - code_analysis_skill
+    - testing_skill
+  security:
+    role: security
+    mode: subagent
+    description: "安全工程師 — 程式碼安全審查、弱點掃描、安全建議"
+    model: nvidia:minimaxai/minimax-m2.7
+    permissions:
+      read: allow
+      grep_file: allow
+      glob_file: allow
+    authorized_skills:
+    - vulnerability_scan
+    - code_audit
+  qa:
+    role: qa
+    mode: subagent
+    description: "品質工程師 — 測試覆蓋率檢查、程式碼品質審查、驗收標準驗證"
+    model: nvidia:minimaxai/minimax-m2.7
+    permissions:
+      read: allow
+      grep_file: allow
+      glob_file: allow
+      bash: allow
+    authorized_skills:
+    - testing_skill
+    - code_analysis_skill
+    qa_params:
+      coverage_threshold: 0.8
+      strict_mode: true
+  doc:
+    role: doc
+    mode: subagent
+    description: "文件撰寫員 — 產生技術文件、API 文件、README"
+    model: nvidia:minimaxai/minimax-m2.7
+    permissions:
+      read: allow
+      write: allow
+      glob_file: allow
+    authorized_skills:
+    - doc_generation_skill
+  researcher:
+    role: researcher
+    mode: subagent
+    description: "研究員 — 搜尋網路資源、瀏覽 GitHub、技術調研"
+    model: nvidia:minimaxai/minimax-m2.7
+    permissions:
+      search_web_templates: allow
+      scrape_web_page: allow
+      github_browse_repo: allow
+    authorized_skills:
+    - web_search
+    - github_browse
+    research_params:
+      search_breadth: wide
+      search_min: 20
+      search_limit: 50
+      source_weight:
+        github: 0.4
+        web: 0.6
+  devops:
+    role: devops
+    mode: subagent
+    description: "DevOps 工程師 — 執行 Shell 指令、Git 操作、部署任務"
+    model: nvidia:minimaxai/minimax-m2.7
+    permissions:
+      bash: allow
+      git_audit: allow
+      rollback_skill: allow
+      read: allow
+    authorized_skills:
+    - shell_tool
+    - report_skill
+    devops_params:
+      load_threshold: 0.8
+      auto_alert: true
+supervisor_workflow:
+  default_next: PO
+  transitions:
+    user:
+    - PO
+    PO:
+    - PM
+    PM:
+    - Architect
+    - Coder
+    - Doc
+    - Researcher
+    - QA
+    - DevOps
+    Architect:
+    - ReviewGate
+    ReviewGate:
+    - Coder
+    - Architect
+    - Doc
+    Coder:
+    - PM
+    - Security
+    - QA
+    Security:
+    - QA
+    - Coder
+    QA:
+    - PM
+    - Coder
+    Doc:
+    - PM
+    Researcher:
+    - PM
+    DevOps:
+    - PM
+    Verifier:
+    - PM
+    - END
+route_optimization:
+  enable_skip_llm_for_single_route: true
+  default_to_non_pm_when_two_options: true
+node_rules:
+  PO:
+    can_delegate: false
+  PM:
+    can_delegate: true
+  Architect:
+    can_delegate: false
+  Coder:
+    can_delegate: false
+  Security:
+    can_delegate: false
+  QA:
+    can_delegate: false
+  Doc:
+    can_delegate: false
+  Researcher:
+    can_delegate: false
+  DevOps:
+    can_delegate: false
+rag_config:
+  sync_interval_seconds: 600
+  watch_paths:
+  - ./src
+  ignored_patterns:
+  - .git
+  - __pycache__
+  - node_modules
+  retention_days: 30
+  versioning_enabled: true
+auto_skill_extraction:
+  enabled: true
+  min_iterations_for_extraction: 3
+  max_skills_per_task: 1
+skill_matching:
+  enabled: true
+  top_k: 3
+  method: keyword
+skills_guard:
+  enabled: true
+  action_on_block: skip
+skill_optimization:
+  enabled: true
+  min_usage_for_optimize: 5
+  min_usage_for_promote: 10
+  deprecation_days: 90
+skill_sharing:
+  default_policy: source_only
+skill_regression:
+  enabled: true
+  sr_threshold: 0.7
+  consecutive_failures: 3
+user_feedback:
+  reject_weights: 2
+  enable_comment_capture: true
+maintenance_cron:
+  skill_check_interval_hours: 24
+  weekly_report_day: monday
+  archive_after_days: 90
+  stale_after_days: 30
+git_audit_policy:
+  auto_rollback: true
+  alert_before_rollback: true
+  max_retries: 2
+  branch_strategy: feature-per-task
+memory_policy:
+  max_token_size: 3500
+  overflow_strategy: prune
+  enable_auto_pruning_notice: true
+  summary_token_budget: 300
+  token_budgets:
+    Supervisor: 500
+    PO: 1000
+    PM: 1500
+    Architect: 2000
+    Coder: 3000
+    QA: 1500
+    Security: 1000
+    Doc: 1000
+    Researcher: 1000
+    DevOps: 1000
+    Verifier: 1000
+    ReviewGate: 500
+    planner: 2000
+    task_executor: 1000
+  cross_session_memory:
+    enabled: true
+    max_search_results: 3
+    fts_engine: sqlite_fts5
+prompt_layering:
+  enabled: true
+  cache_ttl: 3600
+kanban:
+  auto_decompose: true
+  orchestrator_profile: pm
+  default_assignee: ""
+auxiliary:
+  kanban_decomposer: nvidia:minimaxai/minimax-m2.7
+frontend:
+  theme: nord

@@ -1,0 +1,29 @@
+{
+  "name": "mindnav-codeagent",
+  "version": "1.0.0",
+  "description": "基於 **LangGraph** 的多代理協作框架，支援本地模型（GGUF/Ollama）與遠端 API（OpenAI/OpenRouter），提供自動化編碼協作、RAG 知識庫、安全沙盒、Telegram 互動與 Git 審查等功能。",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "deploy": "cd pages && npm run build && npx gh-pages -d dist"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/openclawchen8-lgtm/mindnav-codeagent.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/openclawchen8-lgtm/mindnav-codeagent/issues"
+  },
+  "homepage": "https://github.com/openclawchen8-lgtm/mindnav-codeagent#readme",
+  "dependencies": {
+    "gh-pages": "^6.3.0"
+  }
+}

@@ -1,0 +1,188 @@
+services:
+  # 1. 推理伺服器
+  inference-server:
+    container_name: inference-server
+    hostname: inference-server
+    platform: linux/arm64
+    image: ghcr.io/abetlen/llama-cpp-python:latest
+    command: python3 -m llama_cpp.server --model /models/qwen2.5-coder-7b-instruct.Q4_K_M.gguf --host 0.0.0.0 --port 8000
+    volumes:
+      - ./models:/models
+    ports:
+      - "8000:8000"
+
+  # 2. Redis 服務
+  redis:
+    container_name: redis
+    hostname: redis
+    platform: linux/arm64
+    image: redis:alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./data/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  # 3. Telegram Bot 服務 (Orchestration Layer)
+  bot-service:
+    container_name: bot-service
+    hostname: bot-service
+    platform: linux/arm64
+    build: 
+      context: .
+      dockerfile: docker/Dockerfile.slim
+      args:
+        REQUIREMENTS_FILE: requirements-bot.txt
+    volumes:
+      - .:/app:ro
+      - ./config:/app/config:rw
+      - ./data:/app/data:rw
+      - ./projects:/app/projects:rw
+      - ./tasks:/app/tasks:rw
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:+${TELEGRAM_BOT_TOKEN}}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:+${TELEGRAM_CHAT_ID}}
+      - TELEGRAM_REPORT_CHANNEL_ID=${TELEGRAM_REPORT_CHANNEL_ID:+${TELEGRAM_REPORT_CHANNEL_ID}}
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY:+${NVIDIA_API_KEY}}
+      - HF_API_KEY=${HF_API_KEY:+${HF_API_KEY}}
+      - USE_DISTRIBUTED_CODER=true
+    depends_on:
+      inference-server:
+        condition: service_started
+      redis:
+        condition: service_healthy
+    command: python3 interface/tg_bot.py
+
+  # 4. Coder Worker (可獨立水平擴展)
+  coder-worker:
+    hostname: coder-worker
+    platform: linux/arm64
+    build: 
+      context: .
+      dockerfile: docker/Dockerfile.slim
+      args:
+        REQUIREMENTS_FILE: requirements-worker.txt
+    volumes:
+      - ./engine:/app/engine:ro
+      - ./config:/app/config:ro
+      - ./data:/app/data:rw
+      - ./.env:/app/.env:ro
+      - ./tasks:/app/tasks:rw
+      - ./projects:/app/projects:rw
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY:+${NVIDIA_API_KEY}}
+      - HF_API_KEY=${HF_API_KEY:+${HF_API_KEY}}
+      - USE_DISTRIBUTED_CODER=true
+    depends_on:
+      redis:
+        condition: service_healthy
+    command: python3 engine/workers/coder_worker.py
+    deploy:
+      replicas: 2
+
+  # 5. Git Review API 服務
+  git-api:
+    container_name: git-api
+    hostname: git-api
+    platform: linux/arm64
+    build: 
+      context: .
+      dockerfile: docker/Dockerfile.slim
+      args:
+        REQUIREMENTS_FILE: requirements-git-api.txt
+    volumes:
+      - .:/app
+    depends_on:
+      - inference-server
+    ports:
+      - "8001:8000"
+    command: python3 interface/git_review_api.py
+
+  # 6. 後端 API
+  frontend_api:
+    container_name: frontend_api
+    hostname: frontend_api
+    platform: linux/arm64
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.slim
+      args:
+        REQUIREMENTS_FILE: requirements-frontend.txt
+    volumes:
+      - .:/app:ro
+      - ./data:/app/data:rw
+      - ./.env:/app/.env:rw
+      - ./projects:/app/projects:rw
+      - ./tasks:/app/tasks:rw
+    environment:
+      - FRONTEND_PASSWORD=${FRONTEND_PASSWORD:-admin}
+      - FRONTEND_PORT=18080
+      - TASKS_ROOT=/app/tasks
+    ports:
+      - "18080:18080"
+    working_dir: /app/frontend_api
+    command: python3 -m uvicorn app:app --host 0.0.0.0 --port 18080
+
+  # 7. React 前端（Caddy + auto HTTPS）
+  frontend-react:
+    container_name: frontend-react
+    hostname: frontend-react
+    platform: linux/arm64
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    ports:
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN:-localhost}
+      - EMAIL=${EMAIL:-}
+      - API_UPSTREAM=frontend_api:18080
+    volumes:
+      - caddy_data:/data/caddy
+    depends_on:
+      - frontend_api
+
+  # 8. Legacy ClawHub Ideas2Tasks
+  legacy-ideas2tasks:
+    container_name: legacy-ideas2tasks
+    hostname: legacy-ideas2tasks
+    platform: linux/arm64
+    build: 
+      context: .
+      dockerfile: docker/Dockerfile.slim
+      args:
+        REQUIREMENTS_FILE: requirements-bot.txt
+    volumes:
+      - ./clawhub/ideas2tasks:/app/ideas2tasks:ro
+    command: tail -f /dev/null
+
+  # 9. Task Monitor (Crash Recovery)
+  task-monitor:
+    container_name: task-monitor
+    hostname: task-monitor
+    platform: linux/arm64
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.slim
+      args:
+        REQUIREMENTS_FILE: requirements-worker.txt
+    volumes:
+      - .:/app:ro
+      - ./data:/app/data:rw
+    environment:
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    command: python3 engine/workers/monitor.py
+
+volumes:
+  caddy_data:

@@ -1,0 +1,707 @@
+{
+  "features": {
+    "heading": "Все реализованные функции",
+    "desc": "От базового фреймворка до расширений, 69 задач (T001-T122) выполнено",
+    "groups": [
+      {
+        "title": "Основной фреймворк",
+        "items": [
+          {
+            "title": "LangGraph StateGraph",
+            "desc": "Топология сотрудничества многоагентной системы. MemorySaver и RedisSaver Checkpointer."
+          },
+          {
+            "title": "Разделение узлов",
+            "desc": "12 независимых файлов узлов в engine/nodes/. Фабричная функция."
+          },
+          {
+            "title": "Унификация Async",
+            "desc": "Все узлы в async def + ainvoke(). Поддержка стриминга astream."
+          },
+          {
+            "title": "Маршрутизация Supervisor",
+            "desc": "3 уровня приоритета: @mention → description-driven → transitions fallback."
+          },
+          {
+            "title": "Router Agent",
+            "desc": "Структурированный вывод. Классификация в code/spec/live_log/web_search."
+          }
+        ]
+      },
+      {
+        "title": "LLM Factory",
+        "items": [
+          {
+            "title": "LLMFactory",
+            "desc": "Единый интерфейс вывода в engine/llm_factory.py. Многоуровневый Fallback."
+          },
+          {
+            "title": "Безопасность API Key",
+            "desc": "mask_api_key() автоматически маскирует (первые 4 + последние 4 символа)."
+          },
+          {
+            "title": "API Key Safety",
+            "desc": "Auto-masked in logs (first 4 + last 4 chars), exceptions also masked before logging."
+          },
+          {
+            "title": "ContextManager",
+            "desc": "Auto message trimming + LLM summary compression via LLMFactory, no hardcoded models."
+          }
+        ]
+      },
+      {
+        "title": "База знаний RAG",
+        "items": [
+          {
+            "title": "ChromaDB + BM25",
+            "desc": "Векторная БД ChromaDB с эмбеддингами BAAI/bge-large-zh-v1.5. Ensemble Retriever (Vector 0.7 + BM25 0.3)."
+          },
+          {
+            "title": "Tree-Sitter AST Chunking",
+            "desc": "Разбиение кода по структуре AST для Python/JS/TS, сохранение целостности контекста."
+          },
+          {
+            "title": "Автосинхронизация",
+            "desc": "Мониторинг файлов watchdog с задержкой 600с. Ручная синхронизация /sync_rag через Telegram."
+          },
+          {
+            "title": "TTL Версионирование",
+            "desc": "Формат project_repo_YYYYMMDD, хранение 30 дней, архивация перед удалением."
+          }
+        ]
+      },
+      {
+        "title": "Безопасность",
+        "items": [
+          {
+            "title": "SafeShell",
+            "desc": "Белый список, ограничение пути, блокировка деструктивных команд, timeout 60с."
+          },
+          {
+            "title": "Защита от инъекций",
+            "desc": "shell=True→shell=False, блокирует 7 паттернов инъекции."
+          },
+          {
+            "title": "Permission Layer",
+            "desc": "per-agent allow/ask/deny + glob patterns. По умолчанию allow."
+          },
+          {
+            "title": "Git Subcommand Whitelist",
+            "desc": "Allows status/diff/log/add, blocks push/reset/commit. Dict[str, List[str]] format."
+          }
+        ]
+      },
+      {
+        "title": "Продвинутые функции агента",
+        "items": [
+          {
+            "title": "Реестр агентов",
+            "desc": "Каждый агент определяет режим (primary/supervisor/subagent) и описание. Маршрутизация на основе описания."
+          },
+          {
+            "title": "Дочерняя сессия",
+            "desc": "До 3 уровней рекурсии. Supervisor отслеживает жизненный цикл, объединяет результаты. Операции spawn/resume/abort."
+          },
+          {
+            "title": "Переключение режимов",
+            "desc": "Парсинг упоминаний @agent_name с приоритетом выше, чем у описания. Применение ограничений режима."
+          },
+          {
+            "title": "Бюджет токенов",
+            "desc": "Квота токенов на диалог с авто-саммаризацией или завершением итерации при превышении порога."
+          }
+        ]
+      },
+      {
+        "title": "Встроенные инструменты",
+        "items": [
+          {
+            "title": "File Tools",
+            "desc": "read/write/edit/apply_patch с защитой пути и блокировкой чувствительных файлов."
+          },
+          {
+            "title": "Search Tools",
+            "desc": "grep (regex) + glob (pathspec .gitignore)."
+          },
+          {
+            "title": "Todowrite",
+            "desc": "CRUD задач, персистентность в .opencode/todowrite.json."
+          },
+          {
+            "title": "Question Tool",
+            "desc": "Interactive user prompts with header/question/options/multiple support."
+          },
+          {
+            "title": "Custom Tools + MCP",
+            "desc": "ToolRegistry singleton for dynamic registration. MCP HTTP client support."
+          },
+          {
+            "title": "LSP (experimental)",
+            "desc": "6 async LSP tools guarded by LSP_LANGUAGE_SERVERS env var."
+          }
+        ]
+      },
+      {
+        "title": "Интерфейсы",
+        "items": [
+          {
+            "title": "Telegram Bot",
+            "desc": "Потоковый вывод LangGraph astream, команды /start /set_project /sync_rag, Inline Keyboard, двухканальный режим, обрезка 4096 симв."
+          },
+          {
+            "title": "Git Review API",
+            "desc": "FastAPI POST /git/review, автовызов pre-commit hook, атомарный commit/push с откатом."
+          },
+          {
+            "title": "Панель управления",
+            "desc": "Веб-фронтенд с авторизацией, сортируемая таблица задач, индикаторы AC, график сгорания Chart.js."
+          }
+        ]
+      },
+      {
+        "title": "Async и производительность",
+        "items": [
+          {
+            "title": "Асинхронные инструменты",
+            "desc": "Все инструменты ввода-вывода переведены на async def с использованием asyncio.to_thread() и httpx.AsyncClient."
+          },
+          {
+            "title": "Кеширование цепочек",
+            "desc": "Кэширование шаблонов промптов + цепочек по ролям для избежания пересоздания при каждом вызове."
+          },
+          {
+            "title": "DAG Early-Exit",
+            "desc": "Лимит 200 строк в search_tool, кэш gitignore для уменьшения повторного парсинга."
+          }
+        ]
+      },
+      {
+        "title": "Тестирование и проверка",
+        "items": [
+          {
+            "title": "Интеграционные тесты",
+            "desc": "168 тестов (7 пропущено для Redis). Покрытие рабочих процессов, маршрутизации, памяти, безопасности, инструментов, синхронизации БД."
+          },
+          {
+            "title": "Mock Graph",
+            "desc": "Тестовый граф MockLLM + MemorySaver, не требующий реального LLM или Redis."
+          },
+          {
+            "title": "Фреймворк проверки",
+            "desc": "Системная проверка на уровне модулей через config/verification_list.yaml с реальными проверками."
+          },
+          {
+            "title": "AC Verifier",
+            "desc": "scripts/verify_ac.py автоматически проверяет критерии приемки с помощью 4 функций проверки."
+          }
+        ]
+      },
+      {
+        "title": "DevOps и развертывание",
+        "items": [
+          {
+            "title": "Docker Compose",
+            "desc": "8 сервисов: inference-server, redis, bot-service, git-api, coder-worker x2, frontend_api, frontend-react."
+          },
+          {
+            "title": "CI/CD",
+            "desc": "GitHub Actions + Docker Buildx для многоплатформенной сборки."
+          },
+          {
+            "title": "Распределенное масштабирование",
+            "desc": "RedisSaver + очередь задач Coder Worker для горизонтального масштабирования."
+          },
+          {
+            "title": "Скрипты",
+            "desc": "13 скриптов: запуск/остановка, сборка/деплой, загрузка моделей, обслуживание, проверка."
+          }
+        ]
+      },
+      {
+        "title": "Управление зависимостями",
+        "items": [
+          {
+            "title": "Иерархия требований",
+            "desc": "requirements-core.txt (18 зафиксированных deps) с 5 наследуемыми файлами для установки по ролям."
+          },
+          {
+            "title": "pyproject.toml",
+            "desc": "Метаданные проекта, группы опциональных зависимостей, конфиг ruff/pytest. requires-python = \">=3.10\"."
+          },
+          {
+            "title": "Подсказки типов",
+            "desc": "Аннотации типов во всех узлах и основных модулях. Хелпер get_message_content() устраняет 12 дубликатов в 8 файлах."
+          }
+        ]
+      },
+      {
+        "title": "Version Management",
+        "items": [
+          {
+            "title": "Version History",
+            "desc": "Auto-save on edit, keep last 10 versions per file."
+          },
+          {
+            "title": "One-Click Rollback",
+            "desc": "Restore any historical version instantly."
+          },
+          {
+            "title": "Diff Viewer",
+            "desc": "Unified diff view with add/remove highlighting."
+          },
+          {
+            "title": "Agent Nodes",
+            "desc": "PO/PM/QA/Security/Doc/DevOps six specialized nodes with structured output."
+          },
+          {
+            "title": "Multi-Type Review",
+            "desc": "TechSpec, code quality, security, test, five review types with configurable thresholds."
+          },
+          {
+            "title": "Tool Recommender",
+            "desc": "Dynamic tool recommendation by role/task type, showing priority and reason."
+          },
+          {
+            "title": "Dynamic Parallelism",
+            "desc": "Task weight table (CPU/Memory/IO/LLM) + system load monitoring."
+          },
+          {
+            "title": "Workflow Tracing",
+            "desc": "WorkflowTracer records routing decisions, supports Mermaid export."
+          }
+        ]
+      },
+      {
+        "title": "Config Protection",
+        "items": [
+          {
+            "title": "Real-Time Validation",
+            "desc": "Validate before save, show errors and warnings."
+          },
+          {
+            "title": "Health Check",
+            "desc": "View all roles config status with indicator lights."
+          },
+          {
+            "title": "Safe Reset",
+            "desc": "One-click restore to factory template."
+          },
+          {
+            "title": "Error Retry Config",
+            "desc": "Retry count and backoff strategy per error type."
+          },
+          {
+            "title": "Review Threshold",
+            "desc": "Test coverage, security level, code quality params."
+          },
+          {
+            "title": "Tool Panel",
+            "desc": "Recommended tools with grouping, priority and reason."
+          },
+          {
+            "title": "Task Weights",
+            "desc": "Task weight sliders, radar chart visualization."
+          }
+        ]
+      },
+      {
+        "title": "Version Management",
+        "items": [
+          {
+            "title": "Version History",
+            "desc": "Auto-save on edit, keep last 10 versions per file."
+          },
+          {
+            "title": "One-Click Rollback",
+            "desc": "Restore any historical version instantly."
+          },
+          {
+            "title": "Diff Viewer",
+            "desc": "Unified diff view with add/remove highlighting."
+          }
+        ]
+      },
+      {
+        "title": "Config Protection",
+        "items": [
+          {
+            "title": "Real-Time Validation",
+            "desc": "Validate before save, show errors and warnings."
+          },
+          {
+            "title": "Health Check",
+            "desc": "View all roles config status with indicator lights."
+          },
+          {
+            "title": "Safe Reset",
+            "desc": "One-click restore to factory template."
+          }
+        ]
+      }
+    ]
+  },
+  "product": {
+    "hero": {
+      "title": "MindNav CodeAgent",
+      "subtitle": "Интеллектуальная система генерации кода на основе многоагентной архитектуры",
+      "cta": "Подробнее"
+    },
+    "features": {
+      "heading": "Основные функции",
+      "items": [
+        {
+          "title": "Многоагентное сотрудничество",
+          "desc": "9 специализированных агентов (PO, PM, Architect, Coder, Security, QA, Doc, Researcher, DevOps) под управлением Supervisor"
+        },
+        {
+          "title": "LLM Factory",
+          "desc": "Единый интерфейс для OpenAI, NVIDIA NIM, HuggingFace, Ollama/GGUF, OpenRouter с многоуровневым fallback"
+        },
+        {
+          "title": "DAG декомпозиция задач",
+          "desc": "Динамическое разбиение сложных задач на параллельные подзадачи; 1-route bypass сокращает вызовы LLM с 9 до ~4"
+        },
+        {
+          "title": "Безопасная песочница",
+          "desc": "SafeShell: фильтрация whitelist, ограничение пути, блокировка деструктивных команд, 7 паттернов инъекции, timeout 60с"
+        },
+        {
+          "title": "RAG база знаний",
+          "desc": "Гибридный поиск ChromaDB + BM25, Tree-Sitter AST чанкинг, автосинхронизация watchdog, TTL версионирование 30 дней"
+        },
+        {
+          "title": "Три интерфейса",
+          "desc": "Telegram Bot (стриминг/клавиатура/dual-channel), Git Review API (pre-commit hook), Web Dashboard (burndown/AC)"
+        }
+      ]
+    },
+    "roles": {
+      "heading": "9 ролей агентов",
+      "desc": "Рабочий процесс по умолчанию: User → PO → PM → Architect → Coder → Security → QA → DevOps → Doc"
+    },
+    "arch": {
+      "heading": "Архитектура",
+      "desc": "Централизованная маршрутизация Supervisor, специализированные агенты, унифицированный слой Tools"
+    },
+    "tech": {
+      "heading": "Технологический стек"
+    },
+    "advanced": {
+      "heading": "Advanced Features (v2.0)",
+      "items": [
+        {
+          "title": "Semantic Routing",
+          "desc": "Intent-based vector similarity matching, 1-route bypass + route_optimization config"
+        },
+        {
+          "title": "Error Handling",
+          "desc": "TRANSIENT→exponential backoff, PERMANENT→escalate, VALIDATION→correct, max 5 retries"
+        },
+        {
+          "title": "Agent Customization",
+          "desc": "6 nodes with structured output, Security OWASP scan, DevOps 4-stage deployment"
+        },
+        {
+          "title": "Multi-Type Review",
+          "desc": "TechSpec/code quality/security/test coverage/documentation 5 reviewers"
+        },
+        {
+          "title": "Tool Recommendation",
+          "desc": "Role+task+state based tool recommendation, PermissionChecker integration"
+        },
+        {
+          "title": "Dynamic Parallelism",
+          "desc": "TaskWeight defines 10 task types, SystemLoadMonitor adjusts"
+        },
+        {
+          "title": "Workflow Tracing",
+          "desc": "Mermaid flowchart export, 10 debug API endpoints"
+        }
+      ]
+    }
+  },
+  "guide": {
+    "heading": "Быстрый старт",
+    "tabs": {
+      "pip": "Установка Python",
+      "docker": "Развёртывание Docker"
+    },
+    "pip": {
+      "title": "Локальная настройка Python",
+      "steps": [
+        {
+          "title": "Установить зависимости",
+          "code": "pip install -r requirements-bot.txt"
+        },
+        {
+          "title": "Скачать модель",
+          "code": "./scripts/download_model.sh\nollama pull qwen2.5-coder:7b"
+        },
+        {
+          "title": "Настроить окружение",
+          "code": "cp .env.example .env"
+        },
+        {
+          "title": "Запустить сервисы",
+          "code": "./scripts/start_all.sh"
+        },
+        {
+          "title": "Установить Git Hook (опционально)",
+          "code": "ln -s ../../scripts/pre-commit-review.sh .git/hooks/pre-commit"
+        }
+      ]
+    },
+    "docker": {
+      "title": "Docker Compose в один клик",
+      "steps": [
+        {
+          "title": "Требования",
+          "code": "docker --version"
+        },
+        {
+          "title": "Настройка",
+          "code": "cp .env.example .env"
+        },
+        {
+          "title": "Запуск",
+          "code": "./scripts/start_all.sh"
+        },
+        {
+          "title": "Проверка",
+          "code": "✅ Система запущена"
+        }
+      ]
+    },
+    "note": "8 сервисов",
+    "config_heading": "Следующие шаги",
+    "config_items": [
+      {
+        "title": "Функции",
+        "link": "#/features",
+        "desc": "Список функций"
+      },
+      {
+        "title": "Документация",
+        "link": "#/docs",
+        "desc": "Справка .env, структура agents.yaml"
+      }
+    ]
+  },
+  "docs": {
+    "heading": "Конфигурация и использование",
+    "desc": ".env переменные, структура config/agents.yaml, справочник скриптов, руководство по развёртыванию",
+    "sections": [
+      {
+        "title": ".env Переменные",
+        "desc": ".env хранит только секреты (API ключи). Конфигурация моделей находится в config/agents.yaml",
+        "table": {
+          "headers": [
+            "Переменная",
+            "Назначение",
+            "Пример"
+          ],
+          "rows": [
+            [
+              "NVIDIA_API_KEY",
+              "API ключ NVIDIA NIM (ссылается на nvidia:)",
+              "nvapi-xxx"
+            ],
+            [
+              "HF_API_KEY",
+              "API ключ HuggingFace Inference (ссылается на hf:)",
+              "hf_xxx"
+            ],
+            [
+              "TAVILY_API_KEY",
+              "API ключ поиска Tavily",
+              "tvly-xxx"
+            ],
+            [
+              "TELEGRAM_BOT_TOKEN",
+              "Токен Telegram бота",
+              "123:ABC"
+            ],
+            [
+              "TELEGRAM_CHAT_ID",
+              "Разрешённый ID чата",
+              "-100123456"
+            ],
+            [
+              "TELEGRAM_REPORT_CHANNEL_ID",
+              "ID канала отчётов",
+              "-100789012"
+            ],
+            [
+              "LSP_LANGUAGE_SERVERS",
+              "Пути к LSP серверам (экспериментально)",
+              "{\"python\": \"pylsp\"}"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Структура config/agents.yaml",
+        "desc": "Конфигурация моделей, определения ролей, оптимизация маршрутов, настройки RAG",
+        "code": "providers:\n  nvidia:\n    api_url: https://integrate.api.nvidia.com/v1\n  hf:\n    api_url: https://api-inference.huggingface.co/v1\n\nagents:\n  <role>:\n    role: <name>\n    model: nvidia:<model_name>\n    fallback:\n      - nvidia:<fallback_model>\n    system_prompt: >\n      <prompt text>\n    authorized_skills:\n      - <skill_name>\n\nroute_optimization:\n  enable_skip_llm_for_single_route: true\n  default_to_non_pm_when_two_options: true\n\nsupervisor_workflow:\n  default_next: \"PO\"\n  transitions:\n    <sender>: [<allowed_next_nodes>]\n\nrag_config: ...\ngit_audit_policy: ...\nmemory_policy: ..."
+      },
+      {
+        "title": "Оптимизация маршрутов",
+        "items": [
+          {
+            "title": "enable_skip_llm_for_single_route",
+            "desc": "Пропускать вызов LLM, если есть только один вариант маршрута. PO, Architect, Security, Doc, Researcher, DevOps — это одномаршрутные узлы, ноль вызовов LLM."
+          },
+          {
+            "title": "default_to_non_pm_when_two_options",
+            "desc": "Когда 2 варианта включают PM, по умолчанию выбирается вариант без PM для снижения ненужного участия PM."
+          },
+          {
+            "title": "Результат",
+            "desc": "Количество вызовов LLM сокращено с 9 до ~4 за один цикл рабочего процесса."
+          }
+        ]
+      },
+      {
+        "title": "RAG Конфигурация",
+        "code": "rag_config:\n  collection_name: <project>\n  repo_path: <path>\n  persist_directory: data/chroma_db\n  chunk_size: 500\n  chunk_overlap: 50\n  retriever_k: 4\n  embedding_model: BAAI/bge-large-zh-v1.5"
+      },
+      {
+        "title": "Конфигурация памяти",
+        "code": "memory_policy:\n  session_ttl_seconds: 86400\n  max_history_tokens: 4000\n  compression_threshold: 3000\n  redis_url: redis://localhost:6379"
+      },
+      {
+        "title": "Политика Git аудита",
+        "code": "git_audit_policy:\n  allowed_commands:\n    - status\n    - diff\n    - log\n    - add\n    - commit\n    - push\n  atomic_push: true\n  rollback_on_failure: true"
+      },
+      {
+        "title": "Справочник скриптов",
+        "desc": "13 скриптов в директории scripts/",
+        "items": [
+          {
+            "title": "start_all.sh",
+            "desc": "Запуск Docker Compose в один клик (8 сервисов), автозагрузка ~/.env → ./.env, маскированный вывод переменных окружения."
+          },
+          {
+            "title": "stop_all.sh",
+            "desc": "Остановка всех сервисов Docker."
+          },
+          {
+            "title": "start_dev.sh",
+            "desc": "Запуск в режиме разработки."
+          },
+          {
+            "title": "build.sh",
+            "desc": "Скрипт сборки."
+          },
+          {
+            "title": "update-pages.sh",
+            "desc": "Обновление страницы продукта в gh-pages."
+          },
+          {
+            "title": "download_model.sh",
+            "desc": "Загрузка локальной модели GGUF."
+          },
+          {
+            "title": "pre-commit-review.sh",
+            "desc": "Git pre-commit хук, автоматически вызывает API Git Review."
+          },
+          {
+            "title": "verify_ac.py",
+            "desc": "Автоматическая проверка AC с 4 функциями проверки."
+          },
+          {
+            "title": "memory_consolidation_cron.py",
+            "desc": "Cron скрипт консолидации памяти."
+          },
+          {
+            "title": "skill_maintenance_cron.py",
+            "desc": "Cron скрипт обслуживания навыков."
+          },
+          {
+            "title": "restart_frontend.sh",
+            "desc": "Перезапуск панели управления фронтенда."
+          },
+          {
+            "title": "start_frontend.sh",
+            "desc": "Запуск панели управления фронтенда."
+          },
+          {
+            "title": "run_production.py",
+            "desc": "Python скрипт для продуктового режима."
+          }
+        ]
+      },
+      {
+        "title": "Docker Сервисы",
+        "desc": "docker-compose.yml определяет 8 сервисов",
+        "table": {
+          "headers": [
+            "Сервис",
+            "Описание",
+            "Порт"
+          ],
+          "rows": [
+            [
+              "inference-server",
+              "инференс llama.cpp",
+              "8000"
+            ],
+            [
+              "redis",
+              "Redis in-memory БД",
+              "6379"
+            ],
+            [
+              "bot-service",
+              "Telegram Bot",
+              "-"
+            ],
+            [
+              "git-api",
+              "Git Review FastAPI",
+              "8001"
+            ],
+            [
+              "coder-worker (x2)",
+              "Задачи Coder Worker",
+              "-"
+            ],
+            [
+              "frontend_api",
+              "Backend API",
+              "18080"
+            ],
+            [
+              "frontend-react",
+              "Статическая страница продукта",
+              "443"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "CI/CD Pipeline",
+        "desc": "GitHub Actions: push → lint → test → build → deploy",
+        "code": "# .github/workflows/\n- python lint (ruff)\n- pytest (168 тестов)\n- Docker Buildx build\n- gh-pages deploy (frontend)"
+      },
+      {
+        "title": "Запуск тестов",
+        "desc": "Текущий статус: 168 пройдено, 7 пропущено, 0 провалено, 0 ошибок",
+        "code": "# Запуск всех тестов\npytest tests/ -v\n\n# Запуск специфических групп тестов\npytest tests/test_security.py -v    # Безопасность (22 теста)\npytest tests/test_file_tool.py -v   # Файловые инструменты (14 тестов)\npytest tests/test_permission.py -v  # Права доступа (9 тестов)\n\n# Запуск фреймворка проверки\npython engine/tests/verify_all.py\n\n# Запуск проверки AC\npython scripts/verify_ac.py"
+      },
+      {
+        "title": "Docker краткий справочник",
+        "code": "# Запуск\n./scripts/start_all.sh\n\n# Остановка\ndocker compose -f docker-compose.yml down\n\n# Просмотр логов\ndocker compose logs -f bot-service\ndocker compose logs -f coder-worker\n\n# Перезапуск одного сервиса\ndocker compose restart git-api\n\n# Пересборка и запуск\ndocker compose up -d --build"
+      }
+    ]
+  },
+  "app": {
+    "name": "Русский",
+    "nav": {
+      "product": "Функции",
+      "guide": "Руководство",
+      "docs": "Документы"
+    },
+    "footer": "Многоагентный фреймворк на основе LangGraph"
+  }
+}

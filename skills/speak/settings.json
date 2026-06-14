@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Notification": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "skills/speak/scripts/notification.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
+

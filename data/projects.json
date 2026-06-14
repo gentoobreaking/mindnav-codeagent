@@ -1,0 +1,20 @@
+{
+  "projects": {
+    "test-project": {
+      "name": "Test Project",
+      "path": "/tmp/test",
+      "tasks_dir": "/nonexistent",
+      "created": "2026-05-16",
+      "updated": "2026-05-16",
+      "thread_ids": []
+    },
+    "mindnav-codeagent": {
+      "name": "MindNav CodeAgent",
+      "path": "/Users/claw/Projects/mindnav-codeagent",
+      "tasks_dir": "~/Tasks/mindnav-codeagent/tasks",
+      "created": "2026-05-16",
+      "updated": "2026-05-16",
+      "thread_ids": []
+    }
+  }
+}

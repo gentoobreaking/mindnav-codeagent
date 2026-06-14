@@ -1,0 +1,707 @@
+{
+  "features": {
+    "heading": "모든 구현 기능",
+    "desc": "코어 프레임워크에서 확장 기능까지 69개 태스크(T001-T122) 완료",
+    "groups": [
+      {
+        "title": "코어 프레임워크",
+        "items": [
+          {
+            "title": "LangGraph StateGraph",
+            "desc": "StateGraph 다중 에이전트 협업 토폴로지. MemorySaver 및 RedisSaver Checkpointer 지원."
+          },
+          {
+            "title": "노드 분할",
+            "desc": "graph.py는 engine/nodes/ 아래 12개의 독립 노드 파일로 분할. factory function으로 노드 생성."
+          },
+          {
+            "title": "Async 통합",
+            "desc": "전체 노드를 async def + ainvoke()로 통일. LangGraph astream 스트리밍 출력 지원."
+          },
+          {
+            "title": "Supervisor 라우팅",
+            "desc": "3단계 라우팅 우선순위: @mention → description-driven → transitions fallback."
+          },
+          {
+            "title": "Router Agent",
+            "desc": "구조화 출력 라우팅. 사용자 입력을 code/spec/live_log/web_search로 분류."
+          }
+        ]
+      },
+      {
+        "title": "LLM 팩토리",
+        "items": [
+          {
+            "title": "LLMFactory",
+            "desc": "engine/llm_factory.py 통합 추론 인터페이스. 다층 Fallback 자동 페일오버."
+          },
+          {
+            "title": "API Key 안전",
+            "desc": "mask_api_key()로 로그 출력 시 자동 마스킹(앞4+뒤4자리)."
+          },
+          {
+            "title": "API Key Safety",
+            "desc": "Auto-masked in logs (first 4 + last 4 chars), exceptions also masked before logging."
+          },
+          {
+            "title": "ContextManager",
+            "desc": "Auto message trimming + LLM summary compression via LLMFactory, no hardcoded models."
+          }
+        ]
+      },
+      {
+        "title": "RAG 지식 베이스",
+        "items": [
+          {
+            "title": "ChromaDB + BM25",
+            "desc": "BAAI/bge-large-zh-v1.5 임베딩을 사용하는 벡터 DB ChromaDB. Ensemble Retriever (Vector 0.7 + BM25 0.3)."
+          },
+          {
+            "title": "Tree-Sitter AST 청킹",
+            "desc": "Python/JS/TS를 지원하는 AST 구조 기반 코드 청킹, 문맥 무결성 유지."
+          },
+          {
+            "title": "자동 동기화",
+            "desc": "600초 디바운스가 포함된 watchdog 파일 모니터링. Telegram을 통한 수동 /sync_rag."
+          },
+          {
+            "title": "TTL 버저닝",
+            "desc": "컬렉션 형식 project_repo_YYYYMMDD, 30일 보존, 삭제 전 아카이브."
+          }
+        ]
+      },
+      {
+        "title": "보안",
+        "items": [
+          {
+            "title": "SafeShell",
+            "desc": "화이트리스트/경로제한/파괴적 명령 차단/60초 타임아웃."
+          },
+          {
+            "title": "Shell Injection 방지",
+            "desc": "shell=True→shell=False, 7가지 injection 패턴 차단."
+          },
+          {
+            "title": "Permission Layer",
+            "desc": "per-agent 도구 레벨 allow/ask/deny + glob pattern."
+          },
+          {
+            "title": "Git Subcommand Whitelist",
+            "desc": "Allows status/diff/log/add, blocks push/reset/commit. Dict[str, List[str]] format."
+          }
+        ]
+      },
+      {
+        "title": "고급 에이전트 기능",
+        "items": [
+          {
+            "title": "에이전트 레지스트리",
+            "desc": "각 에이전트는 모드(primary/supervisor/subagent)와 설명을 정의. 설명 기반 라우팅이 입력 키워드와 매칭."
+          },
+          {
+            "title": "자식 세션",
+            "desc": "최대 3단계 재귀 지원. Supervisor가 라이프사이클을 자동 추적하고 결과를 병합. spawn/resume/abort 작업."
+          },
+          {
+            "title": "모드 전환",
+            "desc": "@agent_name 멘션 파싱, 설명 기반보다 높은 우선순위. 모드 제약 조건 적용."
+          },
+          {
+            "title": "토큰 예산",
+            "desc": "대화당 토큰 할당량, 임계값 초과 시 자동 요약 또는 반복 종료 트리거."
+          }
+        ]
+      },
+      {
+        "title": "빌드인 도구",
+        "items": [
+          {
+            "title": "File Tools",
+            "desc": "read/write/edit/apply_patch. 경로 횡단 보호 및 민감 파일 차단."
+          },
+          {
+            "title": "Search Tools",
+            "desc": "grep (regex) + glob (pathspec .gitignore)."
+          },
+          {
+            "title": "Todowrite",
+            "desc": "태스크 CRUD, .opencode/todowrite.json에 영속화."
+          },
+          {
+            "title": "Question Tool",
+            "desc": "헤더/질문/옵션/복수 선택을 지원하는 인터랙티브한 사용자 프롬프트."
+          },
+          {
+            "title": "커스텀 도구 + MCP",
+            "desc": "동적 등록을 위한 ToolRegistry 싱글톤. MCP HTTP 클라이언트 지원."
+          },
+          {
+            "title": "LSP (실험적)",
+            "desc": "LSP_LANGUAGE_SERVERS 환경 변수로 보호되는 6개의 비동기 LSP 도구."
+          }
+        ]
+      },
+      {
+        "title": "인터페이스",
+        "items": [
+          {
+            "title": "텔레그램 봇",
+            "desc": "LangGraph astream 출력, /start /set_project /sync_rag 명령, 인라인 키보드, 듀얼 채널 모드, 4096자 제한."
+          },
+          {
+            "title": "Git Review API",
+            "desc": "FastAPI POST /git/review, pre-commit 훅 자동 호출, 롤백을 포함한 원자적 commit/push."
+          },
+          {
+            "title": "대시보드",
+            "desc": "로그인 인증이 포함된 웹 프런트엔드, 정렬 가능한 태스크 테이블, AC 진행 바, Chart.js 번다운 차트."
+          }
+        ]
+      },
+      {
+        "title": "Async 및 성능 최적화",
+        "items": [
+          {
+            "title": "도구 비동기화",
+            "desc": "모든 I/O 도구를 asyncio.to_thread() 및 httpx.AsyncClient를 사용하여 async def로 변환."
+          },
+          {
+            "title": "체인 캐싱",
+            "desc": "호출 시마다 재구축을 피하기 위해 역할별 키로 프롬프트 템플릿 + 체인 조합 캐싱."
+          },
+          {
+            "title": "DAG 조기 종료",
+            "desc": "search_tool에서 200행 조기 종료 제한, 반복 파싱을 줄이기 위한 gitignore 캐시."
+          }
+        ]
+      },
+      {
+        "title": "테스트 및 검증",
+        "items": [
+          {
+            "title": "통합 테스트",
+            "desc": "168개 테스트(Redis 관련 7개 제외). 전체 워크플로, 라우팅, 메모리, 보안, 도구, DB 동기화 포함."
+          },
+          {
+            "title": "Mock Graph",
+            "desc": "실제 LLM이나 Redis가 필요 없는 MockLLM + MemorySaver 테스트 그래프."
+          },
+          {
+            "title": "검증 프레임워크",
+            "desc": "config/verification_list.yaml을 통한 모듈 레벨 시스템 검증 및 실질적 체크."
+          },
+          {
+            "title": "AC 검증기",
+            "desc": "scripts/verify_ac.py가 4개의 실질적 체크 함수로 수락 기준 자동 확인."
+          }
+        ]
+      },
+      {
+        "title": "DevOps 및 배포",
+        "items": [
+          {
+            "title": "Docker Compose",
+            "desc": "8개 서비스: inference-server, redis, bot-service, git-api, coder-worker x2, frontend_api, frontend-react."
+          },
+          {
+            "title": "CI/CD",
+            "desc": "GitHub Actions + Docker Buildx 멀티 플랫폼 빌드."
+          },
+          {
+            "title": "분산 확장",
+            "desc": "수평 확장을 위한 RedisSaver + Coder Worker 작업 큐."
+          },
+          {
+            "title": "스크립트",
+            "desc": "13개 스크립т: 시작/중지, 빌드/배포, 모델 다운로드, 유지보수, 검증."
+          }
+        ]
+      },
+      {
+        "title": "의존성 관리",
+        "items": [
+          {
+            "title": "요구사항 계층",
+            "desc": "requirements-core.txt (18개 고정 의존성) 및 역할별 설치를 위한 5개 상속 요구사항 파일."
+          },
+          {
+            "title": "pyproject.toml",
+            "desc": "프로젝트 메타데이터, 선택적 의존성 그룹, ruff/pytest 설정. requires-python = \">=3.10\"."
+          },
+          {
+            "title": "타입 힌트",
+            "desc": "모든 노드와 코어 모듈에 타입 어노테이션 추가. get_message_content() 헬퍼로 8개 파일 12곳의 중복 패턴 제거."
+          }
+        ]
+      },
+      {
+        "title": "Version Management",
+        "items": [
+          {
+            "title": "Version History",
+            "desc": "Auto-save on edit, keep last 10 versions per file."
+          },
+          {
+            "title": "One-Click Rollback",
+            "desc": "Restore any historical version instantly."
+          },
+          {
+            "title": "Diff Viewer",
+            "desc": "Unified diff view with add/remove highlighting."
+          },
+          {
+            "title": "Agent Nodes",
+            "desc": "PO/PM/QA/Security/Doc/DevOps six specialized nodes with structured output."
+          },
+          {
+            "title": "Multi-Type Review",
+            "desc": "TechSpec, code quality, security, test, five review types with configurable thresholds."
+          },
+          {
+            "title": "Tool Recommender",
+            "desc": "Dynamic tool recommendation by role/task type, showing priority and reason."
+          },
+          {
+            "title": "Dynamic Parallelism",
+            "desc": "Task weight table (CPU/Memory/IO/LLM) + system load monitoring."
+          },
+          {
+            "title": "Workflow Tracing",
+            "desc": "WorkflowTracer records routing decisions, supports Mermaid export."
+          }
+        ]
+      },
+      {
+        "title": "Config Protection",
+        "items": [
+          {
+            "title": "Real-Time Validation",
+            "desc": "Validate before save, show errors and warnings."
+          },
+          {
+            "title": "Health Check",
+            "desc": "View all roles config status with indicator lights."
+          },
+          {
+            "title": "Safe Reset",
+            "desc": "One-click restore to factory template."
+          },
+          {
+            "title": "Error Retry Config",
+            "desc": "Retry count and backoff strategy per error type."
+          },
+          {
+            "title": "Review Threshold",
+            "desc": "Test coverage, security level, code quality params."
+          },
+          {
+            "title": "Tool Panel",
+            "desc": "Recommended tools with grouping, priority and reason."
+          },
+          {
+            "title": "Task Weights",
+            "desc": "Task weight sliders, radar chart visualization."
+          }
+        ]
+      },
+      {
+        "title": "Version Management",
+        "items": [
+          {
+            "title": "Version History",
+            "desc": "Auto-save on edit, keep last 10 versions per file."
+          },
+          {
+            "title": "One-Click Rollback",
+            "desc": "Restore any historical version instantly."
+          },
+          {
+            "title": "Diff Viewer",
+            "desc": "Unified diff view with add/remove highlighting."
+          }
+        ]
+      },
+      {
+        "title": "Config Protection",
+        "items": [
+          {
+            "title": "Real-Time Validation",
+            "desc": "Validate before save, show errors and warnings."
+          },
+          {
+            "title": "Health Check",
+            "desc": "View all roles config status with indicator lights."
+          },
+          {
+            "title": "Safe Reset",
+            "desc": "One-click restore to factory template."
+          }
+        ]
+      }
+    ]
+  },
+  "product": {
+    "hero": {
+      "title": "MindNav CodeAgent",
+      "subtitle": "다중 에이전트 협업 지능형 코드 생성 시스템",
+      "cta": "기능 보기"
+    },
+    "features": {
+      "heading": "핵심 기능",
+      "items": [
+        {
+          "title": "다중 에이전트 협업",
+          "desc": "Supervisor가 집중 라우팅하는 9개 전문 에이전트(PO, PM, Architect, Coder, Security, QA, Doc, Researcher, DevOps)"
+        },
+        {
+          "title": "LLM 팩토리",
+          "desc": "OpenAI, NVIDIA NIM, HuggingFace, Ollama/GGUF, OpenRouter 지원, 다층 Fallback 자동 장애 조치"
+        },
+        {
+          "title": "DAG 작업 분해",
+          "desc": "복잡한 작업을 병렬 실행 가능한 하위 작업으로 동적 분해, 1-route bypass로 LLM 호출 9회에서 4회로 감소"
+        },
+        {
+          "title": "보안 샌드박스",
+          "desc": "SafeShell 다층 보호: 화이트리스트 필터링, 경로 제한, 파괴적 명령 차단, 7가지 인젝션 패턴 차단, 60초 시간 초과"
+        },
+        {
+          "title": "RAG 지식 베이스",
+          "desc": "ChromaDB + BM25 하이브리드 검색, Tree-Sitter AST 청킹, watchdog 자동 동기화, 30일 TTL 버전 관리"
+        },
+        {
+          "title": "3가지 작업 인터페이스",
+          "desc": "Telegram Bot(스트리밍/키보드/듀얼 채널), Git Review API(pre-commit hook), Web Dashboard(번다운/AC 진행률)"
+        }
+      ]
+    },
+    "roles": {
+      "heading": "9개 에이전트 역할",
+      "desc": "기본 워크플로: User → PO → PM → Architect → Coder → Security → QA → DevOps → Doc"
+    },
+    "arch": {
+      "heading": "아키텍처",
+      "desc": "Supervisor 집중 라우팅, 에이전트 협업 분담, Tools層 통일된 능력 제공"
+    },
+    "tech": {
+      "heading": "기술 스택"
+    },
+    "advanced": {
+      "heading": "Advanced Features (v2.0)",
+      "items": [
+        {
+          "title": "Semantic Routing",
+          "desc": "Intent-based vector similarity matching, 1-route bypass + route_optimization config"
+        },
+        {
+          "title": "Error Handling",
+          "desc": "TRANSIENT→exponential backoff, PERMANENT→escalate, VALIDATION→correct, max 5 retries"
+        },
+        {
+          "title": "Agent Customization",
+          "desc": "6 nodes with structured output, Security OWASP scan, DevOps 4-stage deployment"
+        },
+        {
+          "title": "Multi-Type Review",
+          "desc": "TechSpec/code quality/security/test coverage/documentation 5 reviewers"
+        },
+        {
+          "title": "Tool Recommendation",
+          "desc": "Role+task+state based tool recommendation, PermissionChecker integration"
+        },
+        {
+          "title": "Dynamic Parallelism",
+          "desc": "TaskWeight defines 10 task types, SystemLoadMonitor adjusts"
+        },
+        {
+          "title": "Workflow Tracing",
+          "desc": "Mermaid flowchart export, 10 debug API endpoints"
+        }
+      ]
+    }
+  },
+  "guide": {
+    "heading": "빠른 시작",
+    "tabs": {
+      "pip": "Python 설치",
+      "docker": "Docker 배포"
+    },
+    "pip": {
+      "title": "로컬 Python 설정",
+      "steps": [
+        {
+          "title": "의존성 설치",
+          "code": "pip install -r requirements-bot.txt"
+        },
+        {
+          "title": "모델 다운로드",
+          "code": "./scripts/download_model.sh\nollama pull qwen2.5-coder:7b"
+        },
+        {
+          "title": "환경 구성",
+          "code": "cp .env.example .env\n# API 키 설정"
+        },
+        {
+          "title": "서비스 실행",
+          "code": "./scripts/start_all.sh"
+        },
+        {
+          "title": "Git Hook 설치(선택)",
+          "code": "ln -s ../../scripts/pre-commit-review.sh .git/hooks/pre-commit"
+        }
+      ]
+    },
+    "docker": {
+      "title": "Docker Compose 원클릭",
+      "steps": [
+        {
+          "title": "전제 조건",
+          "code": "docker --version"
+        },
+        {
+          "title": "환경 설정",
+          "code": "cp .env.example .env"
+        },
+        {
+          "title": "원클릭 실행",
+          "code": "./scripts/start_all.sh"
+        },
+        {
+          "title": "상태 확인",
+          "code": "✅ System started"
+        }
+      ]
+    },
+    "note": "8 services running",
+    "config_heading": "다음 단계",
+    "config_items": [
+      {
+        "title": "기능 보기",
+        "link": "#/features",
+        "desc": "전체 기능 목록"
+      },
+      {
+        "title": "문서",
+        "link": "#/docs",
+        "desc": ".env 참조, agents.yaml 구조"
+      }
+    ]
+  },
+  "docs": {
+    "heading": "설정 및 사용법",
+    "desc": ".env 변수, config/agents.yaml 구조, 스크립트 참조, 배포 가이드",
+    "sections": [
+      {
+        "title": ".env 변수",
+        "desc": ".env는 시크릿(API 키)만 저장. 모델 구성은 config/agents.yaml에 작성",
+        "table": {
+          "headers": [
+            "변수",
+            "목적",
+            "예시"
+          ],
+          "rows": [
+            [
+              "NVIDIA_API_KEY",
+              "NVIDIA NIM API 키 (nvidia: 참조)",
+              "nvapi-xxx"
+            ],
+            [
+              "HF_API_KEY",
+              "HuggingFace Inference API 키 (hf: 참조)",
+              "hf_xxx"
+            ],
+            [
+              "TAVILY_API_KEY",
+              "Tavily Search API 키",
+              "tvly-xxx"
+            ],
+            [
+              "TELEGRAM_BOT_TOKEN",
+              "Telegram Bot 토큰",
+              "123:ABC"
+            ],
+            [
+              "TELEGRAM_CHAT_ID",
+              "허용된 채팅 ID",
+              "-100123456"
+            ],
+            [
+              "TELEGRAM_REPORT_CHANNEL_ID",
+              "보고 채널 ID",
+              "-100789012"
+            ],
+            [
+              "LSP_LANGUAGE_SERVERS",
+              "LSP 서버 경로 (실험적)",
+              "{\"python\": \"pylsp\"}"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "config/agents.yaml 구조",
+        "desc": "모델 구성, 역할 정의, 경로 최적화, RAG 설정",
+        "code": "providers:\n  nvidia:\n    api_url: https://integrate.api.nvidia.com/v1\n  hf:\n    api_url: https://api-inference.huggingface.co/v1\n\nagents:\n  <role>:\n    role: <name>\n    model: nvidia:<model_name>\n    fallback:\n      - nvidia:<fallback_model>\n    system_prompt: >\n      <prompt text>\n    authorized_skills:\n      - <skill_name>\n\nroute_optimization:\n  enable_skip_llm_for_single_route: true\n  default_to_non_pm_when_two_options: true\n\nsupervisor_workflow:\n  default_next: \"PO\"\n  transitions:\n    <sender>: [<allowed_next_nodes>]\n\nrag_config: ...\ngit_audit_policy: ...\nmemory_policy: ..."
+      },
+      {
+        "title": "경로 최적화",
+        "items": [
+          {
+            "title": "enable_skip_llm_for_single_route",
+            "desc": "경로 옵션이 1개일 때 LLM 호출 건너뛰기. PO, Architect, Security, Doc, Researcher, DevOps는 1-route이며 LLM 호출 제로."
+          },
+          {
+            "title": "default_to_non_pm_when_two_options",
+            "desc": "2개의 옵션에 PM이 포함된 경우, 불필요한 PM 참여를 줄이기 위해 기본적으로 비-PM 옵션을 선택."
+          },
+          {
+            "title": "영향",
+            "desc": "워크플로 라운드당 LLM 호출 수를 9회에서 ~4회로 감소."
+          }
+        ]
+      },
+      {
+        "title": "RAG 구성",
+        "code": "rag_config:\n  collection_name: <project>\n  repo_path: <path>\n  persist_directory: data/chroma_db\n  chunk_size: 500\n  chunk_overlap: 50\n  retriever_k: 4\n  embedding_model: BAAI/bge-large-zh-v1.5"
+      },
+      {
+        "title": "메모리 구성",
+        "code": "memory_policy:\n  session_ttl_seconds: 86400\n  max_history_tokens: 4000\n  compression_threshold: 3000\n  redis_url: redis://localhost:6379"
+      },
+      {
+        "title": "Git 감사 정책",
+        "code": "git_audit_policy:\n  allowed_commands:\n    - status\n    - diff\n    - log\n    - add\n    - commit\n    - push\n  atomic_push: true\n  rollback_on_failure: true"
+      },
+      {
+        "title": "스크립트 참조",
+        "desc": "scripts/ 디렉토리 내 13개 스크립트",
+        "items": [
+          {
+            "title": "start_all.sh",
+            "desc": "Docker Compose 한 번 클릭 시작 (8개 서비스), ~/.env → ./.env 자동 로드, 환경변수 마스킹."
+          },
+          {
+            "title": "stop_all.sh",
+            "desc": "모든 Docker 서비스 중지."
+          },
+          {
+            "title": "start_dev.sh",
+            "desc": "개발 모드 시작."
+          },
+          {
+            "title": "build.sh",
+            "desc": "빌드 스크립트."
+          },
+          {
+            "title": "update-pages.sh",
+            "desc": "제품 페이지 gh-pages 업데이트."
+          },
+          {
+            "title": "download_model.sh",
+            "desc": "로컬 GGUF 모델 다운로드."
+          },
+          {
+            "title": "pre-commit-review.sh",
+            "desc": "Git pre-commit 훅, Git Review API 자동 호출."
+          },
+          {
+            "title": "verify_ac.py",
+            "desc": "4개 검증 함수를 포함한 AC 자동 검증."
+          },
+          {
+            "title": "memory_consolidation_cron.py",
+            "desc": "메모리 통합 cron 스크립트."
+          },
+          {
+            "title": "skill_maintenance_cron.py",
+            "desc": "스킬 유지보수 cron 스크립트."
+          },
+          {
+            "title": "restart_frontend.sh",
+            "desc": "프런트엔드 대시보드 재시작."
+          },
+          {
+            "title": "start_frontend.sh",
+            "desc": "프런트엔드 대시보드 시작."
+          },
+          {
+            "title": "run_production.py",
+            "desc": "프로덕션 모드 Python 스크립트."
+          }
+        ]
+      },
+      {
+        "title": "Docker 서비스",
+        "desc": "docker-compose.yml에서 정의된 8개 서비스",
+        "table": {
+          "headers": [
+            "서비스",
+            "설명",
+            "포트"
+          ],
+          "rows": [
+            [
+              "inference-server",
+              "llama.cpp 추론",
+              "8000"
+            ],
+            [
+              "redis",
+              "Redis 인메모리 DB",
+              "6379"
+            ],
+            [
+              "bot-service",
+              "Telegram Bot",
+              "-"
+            ],
+            [
+              "git-api",
+              "Git Review FastAPI",
+              "8001"
+            ],
+            [
+              "coder-worker (x2)",
+              "Coder Worker 태스크",
+              "-"
+            ],
+            [
+              "frontend_api",
+              "백엔드 API",
+              "18080"
+            ],
+            [
+              "frontend-react",
+              "정적 제품 페이지",
+              "443"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "CI/CD 파이프라인",
+        "desc": "GitHub Actions: push → lint → test → build → deploy",
+        "code": "# .github/workflows/\n- python lint (ruff)\n- pytest (168개 테스트)\n- Docker Buildx build\n- gh-pages deploy (frontend)"
+      },
+      {
+        "title": "테스트 실행",
+        "desc": "현재 상태: 168개 통과, 7개 건너뜀, 0개 실패, 0개 에러",
+        "code": "# 모든 테스트 실행\npytest tests/ -v\n\n# 특정 테스트 그룹 실행\npytest tests/test_security.py -v    # 보안 (22개 테스트)\npytest tests/test_file_tool.py -v   # 파일 도구 (14개 테스트)\npytest tests/test_permission.py -v  # 권한 (9개 테스트)\n\n# 검증 프레임워크 실행\npython engine/tests/verify_all.py\n\n# AC 검증 실행\npython scripts/verify_ac.py"
+      },
+      {
+        "title": "Docker 퀵 레퍼런스",
+        "code": "# 시작\n./scripts/start_all.sh\n\n# 중지\ndocker compose -f docker-compose.yml down\n\n# 로그 보기\ndocker compose logs -f bot-service\ndocker compose logs -f coder-worker\n\n# 단일 서비스 재시작\ndocker compose restart git-api\n\n# 재빌드 및 시작\ndocker compose up -d --build"
+      }
+    ]
+  },
+  "app": {
+    "name": "한국어",
+    "nav": {
+      "product": "기능",
+      "guide": "가이드",
+      "docs": "문서"
+    },
+    "footer": "LangGraph 기반 다중 에이전트 협업 프레임워크"
+  }
+}

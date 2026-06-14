@@ -1,0 +1,19 @@
+# Bot dependencies (inherits core)
+-r requirements-core.txt
+
+# Web scraping
+beautifulsoup4>=4.12.0,<5.0.0
+readability-lxml>=0.8.0,<1.0.0
+html2text>=2024.0.0,<2026.0.0
+
+# Web search
+tavily-python>=0.3.0,<1.0.0
+
+# Telegram
+python-telegram-bot>=20.0.0,<23.0.0
+
+# GitHub
+PyGithub>=2.0.0,<3.0.0
+
+# Ranking
+rank-bm25>=0.2.0,<1.0.0

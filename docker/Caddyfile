@@ -1,0 +1,14 @@
+{$DOMAIN:localhost} {
+    tls {$EMAIL:}internal
+
+    root * /usr/share/caddy
+
+    handle /api* {
+        reverse_proxy frontend_api:18080
+    }
+
+    handle {
+        file_server
+        try_files {path} /index.html
+    }
+}

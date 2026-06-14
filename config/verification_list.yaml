@@ -1,0 +1,49 @@
+# 系統驗證清單 (Verification List)
+# 定義所有任務與功能的檢測路徑與預期結果
+
+verifications:
+  T001_inference:
+    name: "推論服務連線"
+    check: "engine.llm_factory"
+    method: "verify_connection"
+    expected: true
+
+  T002_rag:
+    name: "知識庫索引狀態"
+    check: "engine.knowledge_base.local_kb"
+    method: "check_db_size"
+    expected: true
+
+  T009_security:
+    name: "安全沙盒邊界"
+    check: "engine.security"
+    method: "verify_safety"
+    expected: true
+
+  T013_llm_factory:
+    name: "LLM 工廠連線"
+    check: "engine.llm_factory"
+    method: "verify_factory"
+    expected: true
+
+  T023_git_audit:
+    name: "Git 審計連通性"
+    command: "git status"
+    expected: "On branch"
+
+  T032_context_mgmt:
+    name: "ContextManager 可實例化"
+    check: "engine.context_mgmt"
+    method: "verify_context_manager"
+    expected: true
+
+  T033_router:
+    name: "Router 配置可用"
+    check: "engine.router"
+    method: "verify_router"
+    expected: true
+
+  T034_telegram:
+    name: "Telegram Bot 模組可匯入"
+    command: "python3 -c \"import interface.tg_bot; print('ok')\""
+    expected: "ok"

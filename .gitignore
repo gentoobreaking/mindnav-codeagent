@@ -1,0 +1,28 @@
+# 敏感配置
+.qclaw/
+.openclaw/
+
+# 環境變數
+.env
+.env.*
+
+# 暫存檔
+*.tmp
+*.log
+/tmp/
+models/*
+temp_model_repo/*
+.pytest_cache/
+node_modules/
+.DS_Store
+dist/
+build/
+.venv/
+__pycache__/
+.vscode/
+.idea/
+*.pyc
+.cache/
+temp/
+tmp/
+.env

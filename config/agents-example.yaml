@@ -1,0 +1,217 @@
+# =============================================================================
+# agents-example.yaml — 完整配置範例
+# =============================================================================
+# 複製此檔案為 agents.yaml 後依需求修改。
+# 設定層級: agents.yaml > .env (僅 API key)
+#
+# 模型格式: <provider>:<model_name>
+#   - provider 定義於下方 providers 區段，決定 API URL
+#   - API Key 一律從 .env 讀取 {PREFIX}_API_KEY
+#   - 無 provider prefix → 使用 LOCAL_LLM_URL env var 或預設 http://localhost:8000/v1
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# providers — API 端點定義
+# ---------------------------------------------------------------------------
+# 每個 provider 需指定 api_url。API Key 從 .env 的 {PREFIX}_API_KEY 讀取。
+# 內建 nvidia / hf，可自由新增（如 openrouter、openai 等）。
+providers:
+  # NVIDIA NIM (免費，80+ 模型，~40 req/min)
+  nvidia:
+    api_url: https://integrate.api.nvidia.com/v1
+  # HuggingFace Inference API (免費，有每日上限)
+  hf:
+    api_url: https://api-inference.huggingface.co/v1
+  # 自訂 provider 範例：OpenRouter（需在 .env 設 OPENROUTER_API_KEY）
+  openrouter:
+    api_url: https://openrouter.ai/api/v1
+  # 自訂 provider 範例：OpenAI（需在 .env 設 OPENAI_API_KEY）
+  openai:
+    api_url: https://api.openai.com/v1
+
+# ---------------------------------------------------------------------------
+# fallback — 全域 Fallback 鏈
+# ---------------------------------------------------------------------------
+# 當角色未設專屬 fallback 時使用此預設鏈。
+# 格式: <provider>:<model_name>，或直接 http://url|model_name（無 provider prefix）
+fallback:
+  default:
+    # 7 個雲端模型依 coding ability 降序
+    - nvidia:deepseek-ai/deepseek-coder-6.7b-instruct
+    - nvidia:google/codegemma-1.1-7b
+    - nvidia:google/codegemma-7b
+    - nvidia:ibm/granite-8b-code-instruct
+    - nvidia:meta/llama-3.1-8b-instruct
+    - hf:microsoft/Phi-3-mini-4k-instruct
+    - hf:Qwen/Qwen2.5-Coder-1.5B-Instruct
+
+# ---------------------------------------------------------------------------
+# agents — 角色定義
+# ---------------------------------------------------------------------------
+# 每個 agent 支援:
+#   model      — 角色專屬模型 (必填)
+#   fallback   — 角色專屬 fallback 鏈 (選填，優先於 fallback.default)
+#   api_url    — 角色專屬端點 (選填，無 provider prefix 時使用)
+agents:
+
+  # ======== 角色 A：使用 nvidia provider + 專屬 fallback ========
+  po:
+    role: po
+    model: nvidia:mistralai/codestral-22b-instruct-v0.1
+    fallback:
+      - nvidia:deepseek-ai/deepseek-coder-6.7b-instruct
+      - hf:microsoft/Phi-3-mini-4k-instruct
+    authorized_skills:
+
+  # ======== 角色 B：使用 nvidia provider + 用 global fallback ========
+  pm:
+    role: pm
+    model: nvidia:mistralai/codestral-22b-instruct-v0.1
+    # 沒有 fallback → 使用 fallback.default
+    authorized_skills:
+      - "delegation_skill"
+      - "report_skill"
+
+  # ======== 角色 C：使用自訂 provider (OpenRouter) ========
+  architect:
+    role: architect
+    model: openrouter:deepseek/deepseek-v4-pro-free
+    fallback:
+      - openrouter:deepseek/deepseek-v4-flash-free
+    authorized_skills:
+      - "design_review"
+      - "tech_selection"
+
+  # ======== 角色 D：使用 hf provider ========
+  coder:
+    role: coder
+    model: hf:Qwen/Qwen2.5-Coder-7B-Instruct
+    authorized_skills:
+      - "code_analysis_skill"
+      - "testing_skill"
+
+  # ======== 角色 E：本地模型 (無 provider prefix) ========
+  security:
+    role: security
+    model: qwen2.5-coder-7b
+    # api_url: http://localhost:8000/v1       # 選填，不設則用 LOCAL_LLM_URL env var
+    # fallback:                              # 選填，無 provider prefix 的 fallback 可用 url|model 語法
+    #   - http://localhost:11434/v1|qwen2.5-coder:7b
+    authorized_skills:
+      - "vulnerability_scan"
+      - "code_audit"
+
+  # ======== 角色 F：local api_url override 範例 ========
+  qa:
+    role: qa
+    model: gpt-4o
+    api_url: https://api.openai.com/v1
+    fallback:
+      - http://localhost:8000/v1|qwen2.5-coder-7b
+    authorized_skills:
+      - "testing_skill"
+      - "code_analysis_skill"
+    qa_params:
+      coverage_threshold: 0.8
+      strict_mode: true
+
+  doc:
+    role: doc
+    model: nvidia:mistralai/codestral-22b-instruct-v0.1
+    authorized_skills:
+      - "doc_generation_skill"
+
+  researcher:
+    role: researcher
+    model: nvidia:mistralai/codestral-22b-instruct-v0.1
+    authorized_skills:
+      - "web_search"
+      - "github_browse"
+    research_params:
+      search_breadth: "wide"
+      search_min: 20
+      search_limit: 50
+      source_weight: {"github": 0.4, "web": 0.6}
+
+  devops:
+    role: devops
+    model: nvidia:mistralai/codestral-22b-instruct-v0.1
+    authorized_skills:
+      - "shell_tool"
+      - "report_skill"
+    devops_params:
+      load_threshold: 0.8
+      auto_alert: true
+
+# ---------------------------------------------------------------------------
+# supervisor_workflow — 工作流轉換規則
+# ---------------------------------------------------------------------------
+supervisor_workflow:
+  default_next: "PO"
+  transitions:
+    PO: ["PM"]
+    PM: ["Architect", "Coder", "Doc", "Researcher", "QA", "DevOps"]
+    Architect: ["Coder", "Doc"]
+    Coder: ["PM", "Security", "QA"]
+    Security: ["QA", "Coder"]
+    QA: ["PM", "Coder"]
+    Doc: ["PM"]
+    Researcher: ["PM"]
+    DevOps: ["PM"]
+
+# ---------------------------------------------------------------------------
+# route_optimization — Supervisor 路由優化
+# ---------------------------------------------------------------------------
+route_optimization:
+  enable_skip_llm_for_single_route: true
+  default_to_non_pm_when_two_options: true
+
+# ---------------------------------------------------------------------------
+# node_rules — 節點行為規則
+# ---------------------------------------------------------------------------
+node_rules:
+  PO:
+    can_delegate: false
+  PM:
+    can_delegate: true
+  Architect:
+    can_delegate: false
+  Coder:
+    can_delegate: false
+  Security:
+    can_delegate: false
+  QA:
+    can_delegate: false
+  Doc:
+    can_delegate: false
+  Researcher:
+    can_delegate: false
+  DevOps:
+    can_delegate: false
+
+# ---------------------------------------------------------------------------
+# rag_config — RAG 同步設定
+# ---------------------------------------------------------------------------
+rag_config:
+  sync_interval_seconds: 600
+  watch_paths: ["./src"]
+  ignored_patterns: [".git", "__pycache__", "node_modules"]
+  retention_days: 30
+  versioning_enabled: true
+
+# ---------------------------------------------------------------------------
+# git_audit_policy — Git 審計政策
+# ---------------------------------------------------------------------------
+git_audit_policy:
+  auto_rollback: true
+  alert_before_rollback: true
+  max_retries: 2
+  branch_strategy: "feature-per-task"
+
+# ---------------------------------------------------------------------------
+# memory_policy — 對話記憶管理
+# ---------------------------------------------------------------------------
+memory_policy:
+  max_token_size: 3500
+  overflow_strategy: "prune"
+  enable_auto_pruning_notice: true
