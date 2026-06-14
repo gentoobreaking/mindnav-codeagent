@@ -1,0 +1,707 @@
+{
+  "features": {
+    "heading": "全実装機能",
+    "desc": "コアフレームワークから拡張機能まで、69のタスク（T001-T122）が完了",
+    "groups": [
+      {
+        "title": "コアフレームワーク",
+        "items": [
+          {
+            "title": "LangGraph StateGraph",
+            "desc": "StateGraph マルチエージェント協調トポロジー。MemorySaver と RedisSaver Checkpointer をサポート。"
+          },
+          {
+            "title": "ノード分割",
+            "desc": "graph.py は engine/nodes/ 下の12の独立ノードファイルに分割。factory function で各ノード作成。"
+          },
+          {
+            "title": "Async 統合",
+            "desc": "全ノードを async def + ainvoke() に統一。LangGraph astream によるストリーミング出力をサポート。"
+          },
+          {
+            "title": "Supervisor ルーティング",
+            "desc": "3層ルーティング優先度: @mention → description-driven → transitions fallback。"
+          },
+          {
+            "title": "Router Agent",
+            "desc": "構造化出力ルーティング。ユーザー入力を code/spec/live_log/web_search に分類。"
+          }
+        ]
+      },
+      {
+        "title": "LLM ファクトリー",
+        "items": [
+          {
+            "title": "LLMFactory",
+            "desc": "engine/llm_factory.py 統一推論インターフェース。多層 Fallback 自動フェイルオーバー。"
+          },
+          {
+            "title": "API Key 安全",
+            "desc": "mask_api_key() でログ出力時に自動マスク（先頭4+末尾4桁）。"
+          },
+          {
+            "title": "API Key Safety",
+            "desc": "Auto-masked in logs (first 4 + last 4 chars), exceptions also masked before logging."
+          },
+          {
+            "title": "ContextManager",
+            "desc": "Auto message trimming + LLM summary compression via LLMFactory, no hardcoded models."
+          }
+        ]
+      },
+      {
+        "title": "RAG ナレッジベース",
+        "items": [
+          {
+            "title": "ChromaDB + BM25",
+            "desc": "BAAI/bge-large-zh-v1.5 埋め込みモデルを使用したベクトル DB ChromaDB。Ensemble Retriever (Vector 0.7 + BM25 0.3)。"
+          },
+          {
+            "title": "Tree-Sitter AST チャンク化",
+            "desc": "Python/JS/TS をサポートする AST 構造によるコードのチャンク化、コンテキストの整合性を維持。"
+          },
+          {
+            "title": "自動同期",
+            "desc": "600秒のデバウンスを備えた watchdog ファイル監視。Telegram 経由のメッセージ /sync_rag で手動同期。"
+          },
+          {
+            "title": "TTL バージョニング",
+            "desc": "コレクション形式 project_repo_YYYYMMDD、30日間の保持、削除前のアーカイブ。"
+          }
+        ]
+      },
+      {
+        "title": "セキュリティ",
+        "items": [
+          {
+            "title": "SafeShell",
+            "desc": "ホワイトリスト/パス制限/破壊的コマンド遮断/60秒タイムアウト。"
+          },
+          {
+            "title": "Shell Injection 対策",
+            "desc": "shell=True→shell=False、7種類の injection pattern をブロック。"
+          },
+          {
+            "title": "Permission Layer",
+            "desc": "per-agent ツールレベル allow/ask/deny + glob pattern。"
+          },
+          {
+            "title": "Git Subcommand Whitelist",
+            "desc": "Allows status/diff/log/add, blocks push/reset/commit. Dict[str, List[str]] format."
+          }
+        ]
+      },
+      {
+        "title": "高度なエージェント機能",
+        "items": [
+          {
+            "title": "Agent Registry",
+            "desc": "各エージェントはモード（primary/supervisor/subagent）と説明を定義。説明駆動型ルーティングが入力キーワードと一致。"
+          },
+          {
+            "title": "子セッション",
+            "desc": "最大3レベルの再帰。Supervisor がライフサイクルを自動追跡し、結果をマージ。spawn/resume/abort 操作。"
+          },
+          {
+            "title": "モード切り替え",
+            "desc": "@agent_name メンション解析、説明駆動型より高い優先度。モード制約の適用。"
+          },
+          {
+            "title": "トークン予算",
+            "desc": "会話ごとのトークン割り当て、しきい値を超えると自動要約または反復終了をトリガー。"
+          }
+        ]
+      },
+      {
+        "title": "ビルトインツール",
+        "items": [
+          {
+            "title": "File Tools",
+            "desc": "read/write/edit/apply_patch。パス横断保護と機密ファイル遮断。"
+          },
+          {
+            "title": "Search Tools",
+            "desc": "grep (regex) + glob (pathspec .gitignore)。"
+          },
+          {
+            "title": "Todowrite",
+            "desc": "タスク CRUD、.opencode/todowrite.json への永続化。"
+          },
+          {
+            "title": "Question Tool",
+            "desc": "ヘッダー/質問/オプション/複数選択をサポートするインタラクティブなユーザープロンプト。"
+          },
+          {
+            "title": "カスタムツール + MCP",
+            "desc": "動的登録用の ToolRegistry シングルトン。MCP HTTP クライアントサポート。"
+          },
+          {
+            "title": "LSP (実験的)",
+            "desc": "LSP_LANGUAGE_SERVERS 環境変数で保護された 6 つの非同期 LSP ツール。"
+          }
+        ]
+      },
+      {
+        "title": "インターフェース",
+        "items": [
+          {
+            "title": "Telegram Bot",
+            "desc": "LangGraph astream 出力、/start /set_project /sync_rag コマンド、インラインキーボード、デュアルチャネルモード、4096文字での切り捨て。"
+          },
+          {
+            "title": "Git Review API",
+            "desc": "FastAPI POST /git/review、pre-commit フックの自動呼び出し、ロールバック付きのアトミックな commit/push。"
+          },
+          {
+            "title": "ダッシュボード",
+            "desc": "ログイン認証付き Web フロントエンド、ソート可能なタスクテーブル、AC 進捗バー、Chart.js バーンダウンチャート。"
+          }
+        ]
+      },
+      {
+        "title": "Async & パフォーマンス",
+        "items": [
+          {
+            "title": "ツールの Async 化",
+            "desc": "すべての I/O ツールを asyncio.to_thread() と httpx.AsyncClient を使用して async def に変換。"
+          },
+          {
+            "title": "チェーンキャッシュ",
+            "desc": "各ロールごとのキーでプロンプトテンプレート + チェーンの組み合わせをキャッシュし、呼び出しごとの再構築を回避。"
+          },
+          {
+            "title": "DAG 早期終了",
+            "desc": "search_tool での200行早期終了制限、繰り返し解析を減らすための gitignore キャッシュ。"
+          }
+        ]
+      },
+      {
+        "title": "テストと検証",
+        "items": [
+          {
+            "title": "統合テスト",
+            "desc": "168 のテスト（7 つは Redis 用にスキップ）。フルワークフロー、ルーティング、メモリ、セキュリティ、ツール、DB 同期をカバー。"
+          },
+          {
+            "title": "Mock Graph",
+            "desc": "本物の LLM や Redis を必要としない MockLLM + MemorySaver テストグラフ。"
+          },
+          {
+            "title": "検証フレームワーク",
+            "desc": "config/verification_list.yaml を介したモジュールレベルのシステム検証と実チェック。"
+          },
+          {
+            "title": "AC 検証器",
+            "desc": "scripts/verify_ac.py が4つの実質的なチェック関数で受け入れ基準を自動チェック。"
+          }
+        ]
+      },
+      {
+        "title": "DevOps とデプロイ",
+        "items": [
+          {
+            "title": "Docker Compose",
+            "desc": "8 つのサービス: inference-server, redis, bot-service, git-api, coder-worker x2, frontend_api, frontend-react。"
+          },
+          {
+            "title": "CI/CD",
+            "desc": "GitHub Actions + Docker Buildx マルチプラットフォームビルド。"
+          },
+          {
+            "title": "分散スケーリング",
+            "desc": "水平スケーリングのための RedisSaver + Coder Worker タスクキュー。"
+          },
+          {
+            "title": "スクリプト",
+            "desc": "13 のスクリプト: 開始/停止、ビルド/デプロイ、モデルダウンロード、メンテナンス、検証。"
+          }
+        ]
+      },
+      {
+        "title": "依存関係管理",
+        "items": [
+          {
+            "title": "Requirements 階層",
+            "desc": "requirements-core.txt (18 のロックされた依存関係) とロールベースのインストールのための 5 つの継承された要件ファイル。"
+          },
+          {
+            "title": "pyproject.toml",
+            "desc": "プロジェクトメタデータ、オプションの依存関係グループ、ruff/pytest 設定。requires-python = \">=3.10\"。"
+          },
+          {
+            "title": "型ヒント",
+            "desc": "すべてのノードとコアモジュールに型注釈。get_message_content() ヘルパーにより、8 ファイル 12 箇所の重複パターンを排除。"
+          }
+        ]
+      },
+      {
+        "title": "高度な最適化（v2.0）",
+        "items": [
+          {
+            "title": "三層Prompt",
+            "desc": "Stable + Skill + Memory レイヤー、各エージェントは独立したTOOLS.md、USER.md、BOOTSTRAP.mdを持つ。"
+          },
+          {
+            "title": "セマンティックルーティング",
+            "desc": "セマンティック → コンテキスト → 状态三层ルーティング、1ルートバイパス。"
+          },
+          {
+            "title": "エラー処理",
+            "desc": "ErrorHandler分類（タイムアウト/レート制限/ツールエラー）+ 指数バックオフリトライ。"
+          },
+          {
+            "title": "エージェントノード",
+            "desc": "PO/PM/QA/Security/Doc/DevOpsの6つの専門ノード、構造化出力。"
+          },
+          {
+            "title": "マルチタイプレビュー",
+            "desc": "TechSpec、コード品質、セキュリティ、テスト、5つのレビュータイプ、設定可能な閾値。"
+          },
+          {
+            "title": "ツールレコメンダー",
+            "desc": "役割/タスクタイプ별動的ツール推奨、優先度と理由を表示。"
+          },
+          {
+            "title": "動的並列性",
+            "desc": "タスク重み表（CPU/Memory/IO/LLM）+ システム負荷監視。"
+          },
+          {
+            "title": "ワークフロートレーシング",
+            "desc": "WorkflowTracerがルーティング決定を記録、Mermaidエクスポート対応。"
+          }
+        ]
+      },
+      {
+        "title": "フロントエンド設定パネル（v2.0）",
+        "items": [
+          {
+            "title": "役割ファイルエディタ",
+            "desc": "SOUL.md、TOOLS.md、USER.md、BOOTSTRAP.mdのMonaco Editor、プレビュー対応。"
+          },
+          {
+            "title": "セマンティック分類",
+            "desc": "小型モデル選択、遅延・精度・コスト表示。"
+          },
+          {
+            "title": "ルールベースルーティング",
+            "desc": "有効/無効/自動モード、keyword/regexルール編集。"
+          },
+          {
+            "title": "エラー再試行設定",
+            "desc": "エラータイプ別の再試行回数とバックオフ戦略。"
+          },
+          {
+            "title": "レビュー閾値",
+            "desc": "テストカバレッジ、セキュリティレベル、コード品質パラメータ。"
+          },
+          {
+            "title": "ツールパネル",
+            "desc": "推奨ツールリスト、グルーピング、優先度順と理由。"
+          },
+          {
+            "title": "タスク重み",
+            "desc": "タスクタイプ重みスライダー、レーダーチャート可視化。"
+          }
+        ]
+      },
+      {
+        "title": "Version Management",
+        "items": [
+          {
+            "title": "Version History",
+            "desc": "Auto-save on edit, keep last 10 versions per file."
+          },
+          {
+            "title": "One-Click Rollback",
+            "desc": "Restore any historical version instantly."
+          },
+          {
+            "title": "Diff Viewer",
+            "desc": "Unified diff view with add/remove highlighting."
+          }
+        ]
+      },
+      {
+        "title": "Config Protection",
+        "items": [
+          {
+            "title": "Real-Time Validation",
+            "desc": "Validate before save, show errors and warnings."
+          },
+          {
+            "title": "Health Check",
+            "desc": "View all roles config status with indicator lights."
+          },
+          {
+            "title": "Safe Reset",
+            "desc": "One-click restore to factory template."
+          }
+        ]
+      }
+    ]
+  },
+  "product": {
+    "hero": {
+      "title": "MindNav CodeAgent",
+      "subtitle": "マルチエージェント協調インテリジェントコード生成システム",
+      "cta": "機能を見る"
+    },
+    "features": {
+      "heading": "コア機能",
+      "items": [
+        {
+          "title": "マルチエージェント協調",
+          "desc": "Supervisorが集中的にルーティングする9つの専門エージェント（PO、PM、Architect、Coder、Security、QA、Doc、Researcher、DevOps）"
+        },
+        {
+          "title": "LLM ファクトリー",
+          "desc": "OpenAI、NVIDIA NIM、HuggingFace、Ollama/GGUF、OpenRouter対応、多層Fallback自動フェイルオーバー"
+        },
+        {
+          "title": "DAG タスク分解",
+          "desc": "複雑なタスクを並列実行可能なサブタスクに動的分解、1-route bypassでLLM呼び出しを9回から4回へ削減"
+        },
+        {
+          "title": "セキュリティサンドボックス",
+          "desc": "SafeShell多層保護：ホワイトリストフィルタリング、経路制限、破壊的コマンド遮断、7種インジェクション対策、60秒タイムアウト"
+        },
+        {
+          "title": "RAG ナレッジベース",
+          "desc": "ChromaDB + BM25ハイブリッド検索、Tree-Sitter ASTチャンキング、watchdog自動同期、30日TTLバージョン管理"
+        },
+        {
+          "title": "3つの操作インターフェース",
+          "desc": "Telegram Bot（ストリーミング/キーボード/デュアルチャネル）、Git Review API（pre-commit hook）、Web Dashboard（バーンアップ/AC進捗）"
+        }
+      ]
+    },
+    "roles": {
+      "heading": "9つのエージェント役割",
+      "desc": "デフォルトワークフロー：User → PO → PM → Architect → Coder → Security → QA → DevOps → Doc"
+    },
+    "arch": {
+      "heading": "アーキテクチャ",
+      "desc": "Supervisor集中ルーティング、エージェント協調、Tools層統一能力提供"
+    },
+    "tech": {
+      "heading": "技術スタック"
+    },
+    "advanced": {
+      "heading": "Advanced Features (v2.0)",
+      "items": [
+        {
+          "title": "Semantic Routing",
+          "desc": "Intent-based vector similarity matching, 1-route bypass + route_optimization config"
+        },
+        {
+          "title": "Error Handling",
+          "desc": "TRANSIENT→exponential backoff, PERMANENT→escalate, VALIDATION→correct, max 5 retries"
+        },
+        {
+          "title": "Agent Customization",
+          "desc": "6 nodes with structured output, Security OWASP scan, DevOps 4-stage deployment"
+        },
+        {
+          "title": "Multi-Type Review",
+          "desc": "TechSpec/code quality/security/test coverage/documentation 5 reviewers"
+        },
+        {
+          "title": "Tool Recommendation",
+          "desc": "Role+task+state based tool recommendation, PermissionChecker integration"
+        },
+        {
+          "title": "Dynamic Parallelism",
+          "desc": "TaskWeight defines 10 task types, SystemLoadMonitor adjusts"
+        },
+        {
+          "title": "Workflow Tracing",
+          "desc": "Mermaid flowchart export, 10 debug API endpoints"
+        }
+      ]
+    }
+  },
+  "guide": {
+    "heading": "クイックスタート",
+    "tabs": {
+      "pip": "Python インストール",
+      "docker": "Docker  デプロイ"
+    },
+    "pip": {
+      "title": "ローカル Python セットアップ",
+      "steps": [
+        {
+          "title": "依存関係インストール",
+          "code": "# Pick one\npip install -r requirements-bot.txt       # Full install\npip install -r requirements-git-api.txt   # Git Review only\npip install -r requirements-frontend.txt  # Frontend only"
+        },
+        {
+          "title": "モデルダウンロード",
+          "code": "# Local GGUF\n./scripts/download_model.sh\n\n# Or Ollama\nollama pull qwen2.5-coder:7b"
+        },
+        {
+          "title": "環境設定",
+          "code": "cp .env.example .env\n# Edit .env to set API keys\n# Models configured in config/agents.yaml"
+        },
+        {
+          "title": "サービス起動",
+          "code": "./scripts/start_all.sh     # One-click start (recommended)\n\n# Or individually\npython3 interface/tg_bot.py            # Telegram Bot\npython3 interface/git_review_api.py    # Git Review API (port 8001)\npython3 -m llama_cpp.server --model models/qwen2.5-coder-7b-instruct.Q4_K_M.gguf --port 8000"
+        },
+        {
+          "title": "Git Hook インストール（任意）",
+          "code": "ln -s ../../scripts/pre-commit-review.sh .git/hooks/pre-commit"
+        }
+      ]
+    },
+    "docker": {
+      "title": "Docker Compose ワンクリック",
+      "steps": [
+        {
+          "title": "前提条件",
+          "code": "# Install Docker Desktop\n# https://www.docker.com/products/docker-desktop/\n\n# Verify\ndocker --version"
+        },
+        {
+          "title": "環境設定",
+          "code": "cp .env.example .env\n# Fill in required API keys"
+        },
+        {
+          "title": "ワンクリック起動",
+          "code": "./scripts/start_all.sh"
+        },
+        {
+          "title": "状態確認",
+          "code": "✅ System started\n   - Inference Server: http://localhost:8000/v1\n   - Git Review:       http://localhost:8001/docs\n   - Backend API:      http://localhost:18080/docs\n   - Dashboard:        https://localhost\n\nStop: docker compose -f docker-compose.yml down"
+        }
+      ]
+    },
+    "note": "8 services: inference-server, redis, bot-service, git-api, coder-worker x2, frontend_api, frontend-react",
+    "config_heading": "次のステップ",
+    "config_items": [
+      {
+        "title": "機能を見る",
+        "link": "#/features",
+        "desc": "Full list of implemented features"
+      },
+      {
+        "title": "ドキュメント",
+        "link": "#/docs",
+        "desc": ".env reference, agents.yaml structure"
+      }
+    ]
+  },
+  "docs": {
+    "heading": "設定と使用方法",
+    "desc": ".env 変数、config/agents.yaml 構造、スクリプト参照、デプロイガイド",
+    "sections": [
+      {
+        "title": ".env 変数",
+        "desc": ".env はシークレット (API キー) のみを格納。モデル構成は config/agents.yaml に記述",
+        "table": {
+          "headers": [
+            "変数",
+            "目的",
+            "例"
+          ],
+          "rows": [
+            [
+              "NVIDIA_API_KEY",
+              "NVIDIA NIM API キー (nvidia: が参照)",
+              "nvapi-xxx"
+            ],
+            [
+              "HF_API_KEY",
+              "HuggingFace Inference API キー (hf: が参照)",
+              "hf_xxx"
+            ],
+            [
+              "TAVILY_API_KEY",
+              "Tavily Search API キー",
+              "tvly-xxx"
+            ],
+            [
+              "TELEGRAM_BOT_TOKEN",
+              "Telegram Bot トークン",
+              "123:ABC"
+            ],
+            [
+              "TELEGRAM_CHAT_ID",
+              "許可されたチャット ID",
+              "-100123456"
+            ],
+            [
+              "TELEGRAM_REPORT_CHANNEL_ID",
+              "レポートチャンネル ID",
+              "-100789012"
+            ],
+            [
+              "LSP_LANGUAGE_SERVERS",
+              "LSP サーバーパス (実験的)",
+              "{\"python\": \"pylsp\"}"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "config/agents.yaml 構造",
+        "desc": "モデル構成、役割定義、ルート最適化、RAG 設定",
+        "code": "providers:\n  nvidia:\n    api_url: https://integrate.api.nvidia.com/v1\n  hf:\n    api_url: https://api-inference.huggingface.co/v1\n\nagents:\n  <role>:\n    role: <name>\n    model: nvidia:<model_name>\n    fallback:\n      - nvidia:<fallback_model>\n    system_prompt: >\n      <prompt text>\n    authorized_skills:\n      - <skill_name>\n\nroute_optimization:\n  enable_skip_llm_for_single_route: true\n  default_to_non_pm_when_two_options: true\n\nsupervisor_workflow:\n  default_next: \"PO\"\n  transitions:\n    <sender>: [<allowed_next_nodes>]\n\nrag_config: ...\ngit_audit_policy: ...\nmemory_policy: ..."
+      },
+      {
+        "title": "ルート最適化",
+        "items": [
+          {
+            "title": "enable_skip_llm_for_single_route",
+            "desc": "ルートオプションが1つしかない場合に LLM 呼び出しをスキップ。PO, Architect, Security, Doc, Researcher, DevOps は 1 ルートで LLM 呼出しゼロ。"
+          },
+          {
+            "title": "default_to_non_pm_when_two_options",
+            "desc": "2つのオプションに PM が含まれる場合、PM の不要な関与を減らすためデフォルトで非 PM オプションを選択。"
+          },
+          {
+            "title": "影響",
+            "desc": "ワークフローサイクルあたりの LLM 呼び出しを 9 回から ~4 回に削減。"
+          }
+        ]
+      },
+      {
+        "title": "RAG 設定",
+        "code": "rag_config:\n  collection_name: <project>\n  repo_path: <path>\n  persist_directory: data/chroma_db\n  chunk_size: 500\n  chunk_overlap: 50\n  retriever_k: 4\n  embedding_model: BAAI/bge-large-zh-v1.5"
+      },
+      {
+        "title": "メモリ設定",
+        "code": "memory_policy:\n  session_ttl_seconds: 86400\n  max_history_tokens: 4000\n  compression_threshold: 3000\n  redis_url: redis://localhost:6379"
+      },
+      {
+        "title": "Git 監査ポリシー",
+        "code": "git_audit_policy:\n  allowed_commands:\n    - status\n    - diff\n    - log\n    - add\n    - commit\n    - push\n  atomic_push: true\n  rollback_on_failure: true"
+      },
+      {
+        "title": "スクリプト参照",
+        "desc": "scripts/ ディレクトリ内の 13 個のスクリプト",
+        "items": [
+          {
+            "title": "start_all.sh",
+            "desc": "Docker Compose 一括起動 (8 サービス)、~/.env → ./.env 自動ロード、環境変数出力マスク。"
+          },
+          {
+            "title": "stop_all.sh",
+            "desc": "全 Docker サービスを停止。"
+          },
+          {
+            "title": "start_dev.sh",
+            "desc": "開発モードで開始。"
+          },
+          {
+            "title": "build.sh",
+            "desc": "ビルドスクリプト。"
+          },
+          {
+            "title": "update-pages.sh",
+            "desc": "製品ページを gh-pages に更新。"
+          },
+          {
+            "title": "download_model.sh",
+            "desc": "ローカルの GGUF モデルをダウンロード。"
+          },
+          {
+            "title": "pre-commit-review.sh",
+            "desc": "Git pre-commit フック、Git Review API を自動呼び出し。"
+          },
+          {
+            "title": "verify_ac.py",
+            "desc": "4 つの検証関数による AC 自動検証。"
+          },
+          {
+            "title": "memory_consolidation_cron.py",
+            "desc": "メモリ統合 cron スクリプト。"
+          },
+          {
+            "title": "skill_maintenance_cron.py",
+            "desc": "スキルメンテナンス cron スクリプト。"
+          },
+          {
+            "title": "restart_frontend.sh",
+            "desc": "フロントエンドダッシュボードを再起動。"
+          },
+          {
+            "title": "start_frontend.sh",
+            "desc": "フロントエンドダッシュボードを開始。"
+          },
+          {
+            "title": "run_production.py",
+            "desc": "プロダクションモード Python スクリプト。"
+          }
+        ]
+      },
+      {
+        "title": "Docker サービス",
+        "desc": "docker-compose.yml で定義された 8 サービス",
+        "table": {
+          "headers": [
+            "サービス",
+            "説明",
+            "ポート"
+          ],
+          "rows": [
+            [
+              "inference-server",
+              "llama.cpp 推論",
+              "8000"
+            ],
+            [
+              "redis",
+              "Redis インメモリ DB",
+              "6379"
+            ],
+            [
+              "bot-service",
+              "Telegram Bot",
+              "-"
+            ],
+            [
+              "git-api",
+              "Git Review FastAPI",
+              "8001"
+            ],
+            [
+              "coder-worker (x2)",
+              "Coder Worker タスク",
+              "-"
+            ],
+            [
+              "frontend_api",
+              "バックエンド API",
+              "18080"
+            ],
+            [
+              "frontend-react",
+              "静的製品ページ",
+              "443"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "CI/CD パイプライン",
+        "desc": "GitHub Actions: push → lint → test → build → deploy",
+        "code": "# .github/workflows/\n- python lint (ruff)\n- pytest (168 テスト)\n- Docker Buildx build\n- gh-pages deploy (frontend)"
+      },
+      {
+        "title": "テスト実行",
+        "desc": "現在のステータス: 168 パス, 7 スキップ, 0 失敗, 0 エラー",
+        "code": "# 全テスト実行\npytest tests/ -v\n\n# 特定テストグループ実行\npytest tests/test_security.py -v    # セキュリティ (22 テスト)\npytest tests/test_file_tool.py -v   # ファイルツール (14 テスト)\npytest tests/test_permission.py -v  # 権限 (9 テスト)\n\n# 検証フレームワーク実行\npython engine/tests/verify_all.py\n\n# AC 検証実行\npython scripts/verify_ac.py"
+      },
+      {
+        "title": "Docker クイックリファレンス",
+        "code": "# 起動\n./scripts/start_all.sh\n\n# 停止\ndocker compose -f docker-compose.yml down\n\n# ログ表示\ndocker compose logs -f bot-service\ndocker compose logs -f coder-worker\n\n# 単一サービス再起動\ndocker compose restart git-api\n\n# 再構築・起動\ndocker compose up -d --build"
+      }
+    ]
+  },
+  "app": {
+    "name": "日本語",
+    "nav": {
+      "product": "機能",
+      "guide": "ガイド",
+      "docs": "ドキュメント"
+    },
+    "footer": "LangGraph ベースのエージェント協調フレームワーク"
+  }
+}

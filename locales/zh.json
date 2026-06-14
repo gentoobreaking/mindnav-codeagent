@@ -1,0 +1,707 @@
+{
+  "features": {
+    "heading": "所有實作功能",
+    "desc": "從核心框架到進階擴展，共 138 項任務（T001-T137）全部完成",
+    "groups": [
+      {
+        "title": "核心框架",
+        "items": [
+          {
+            "title": "LangGraph StateGraph",
+            "desc": "基於 LangGraph 的 StateGraph 多代理協作拓撲，狀態驅動節點流轉，支援 MemorySaver 與 RedisSaver Checkpointer。Graph 在 engine/graph.py 定義，每次 invoke 建立唯一的 thread_id。"
+          },
+          {
+            "title": "節點拆分",
+            "desc": "graph.py 拆分為 engine/nodes/ 目錄下 12 個獨立節點檔案，每個節點透過 factory function 建立，降低耦合、便於測試。"
+          },
+          {
+            "title": "非同步統一",
+            "desc": "所有節點統一為 async def + ainvoke()，支援 LangGraph astream 串流輸出，與 Telegram asyncio polling 相容。"
+          },
+          {
+            "title": "Supervisor 路由",
+            "desc": "集中路由代理，支援三層路由優先級：@mention → description-driven → transitions fallback。1-route bypass 跳過 LLM 呼叫（僅 1 個選項時），route_optimization 可配置。"
+          },
+          {
+            "title": "Router Agent",
+            "desc": "結構化輸出路由，將使用者輸入分類為 code/spec/live_log/web_search，引導至對應處理節點。"
+          }
+        ]
+      },
+      {
+        "title": "LLM 工廠",
+        "items": [
+          {
+            "title": "LLMFactory",
+            "desc": "engine/llm_factory.py 統一推理接口，支援多 provider（nvidia:、hf:、無前綴本地）。設定層級：model_override → 角色模型 → 角色 fallback → 全域 fallback → 本地預設。"
+          },
+          {
+            "title": "多層 Fallback",
+            "desc": "當 primary 端點連線失敗（timeout/連線拒絕/401），自動嘗試角色專屬 fallback → 全域 fallback。角色專屬優先於全域預設。"
+          },
+          {
+            "title": "API Key 安全",
+            "desc": "get_llm() 輸出 log 時透過 mask_api_key() 遮罩金鑰（保留前 4 碼 + 後 4 碼），例外捕捉同樣遮罩後寫入。"
+          },
+          {
+            "title": "ContextManager",
+            "desc": "engine/context_mgmt.py 自動對話訊息裁剪 + LLM 摘要壓縮，使用 LLMFactory 而無硬編碼模型，支援 model_override。"
+          }
+        ]
+      },
+      {
+        "title": "RAG 知識庫",
+        "items": [
+          {
+            "title": "ChromaDB + BM25",
+            "desc": "向量資料庫 ChromaDB 搭配 BAAI/bge-large-zh-v1.5 嵌入模型，檢索策略為 Ensemble Retriever（Vector 權重 0.7 + BM25 權重 0.3），平衡語義與關鍵字匹配。"
+          },
+          {
+            "title": "Tree-Sitter AST 切分",
+            "desc": "使用 Tree-Sitter 解析程式碼 AST，支援 Python/JS/TS，以語法結構為單位切分區塊，保留上下文完整性。"
+          },
+          {
+            "title": "自動同步",
+            "desc": "基於 watchdog 的檔案監聽，具備防彈跳機制（預設 600 秒），避免頻繁觸發。可透過 Telegram /sync_rag 手動強制同步。"
+          },
+          {
+            "title": "TTL 版本化",
+            "desc": "Collection 命名格式 project_repo_YYYYMMDD，保留期限 30 天。到期先歸檔至 data/archives/，觸發知識淬鍊，再刪除。初始化時不自動清理（prune_on_init=False），需手動執行 python -m engine.knowledge_base.prune。"
+          }
+        ]
+      },
+      {
+        "title": "安全系統",
+        "items": [
+          {
+            "title": "SafeShell 沙盒",
+            "desc": "engine/security.py 提供多層防護：白名單（git 子指令 Dict[str, List[str]] 過濾）、路徑限制（禁止絕對路徑與 .. 跳脫）、破壞性指令攔截（rm/mkfs/dd/chmod/chown/sudo/> //mv /）、60 秒超時自動終止。"
+          },
+          {
+            "title": "Shell Injection 防護",
+            "desc": "shell=True → shell=False 消除 RCE 攻擊面，使用 shlex.split() 分割指令。攔截 ; | $() `` && || ${} 共 7 種 injection pattern，路徑穿越以 os.path.normpath() + .startswith() 取代字串比對。Git commit 使用 shlex.quote() 防注入。"
+          },
+          {
+            "title": "Permission Layer",
+            "desc": "engine/permission.py 提供 per-agent 工具級權限控制，支援 allow/ask/deny 三種模式 + glob pattern 匹配。預設 allow 確保向後相容。"
+          },
+          {
+            "title": "Git 子指令白名單",
+            "desc": "git status/diff/log/add 允許，git push/reset/commit 禁止。白名單格式 Dict[str, List[str]]，支援細粒度控制。"
+          }
+        ]
+      },
+      {
+        "title": "進階 Agent 功能",
+        "items": [
+          {
+            "title": "Agent Registry",
+            "desc": "engine/agent_registry.py，config/agents.yaml 中每個 Agent 可定義 mode（primary/supervisor/subagent) 與 description。Supervisor 支援 description-driven 路由：比對使用者輸入與 agent description 關鍵字匹配。"
+          },
+          {
+            "title": "Child Session",
+            "desc": "engine/child_session.py 管理子 Agent 會話，支援最多 3 層遞迴。Supervisor 自動追蹤 child session 生命週期，合併結果到主會話。engine/tools/child_session_tool.py 提供 spawn/resume/abort 操作。"
+          },
+          {
+            "title": "Mode Switching",
+            "desc": "Supervisor _detect_mention() 解析 @agent_name 語法，優先權高於 description-driven。支援 mode constraint 確保子 agent 僅在允許模式運作。"
+          },
+          {
+            "title": "Token Budget",
+            "desc": "engine/core/token_budget.py 管理每次對話 Token 配額，超過閾值自動觸發摘要壓縮或迭代終止，避免超長對話耗盡上下文。"
+          }
+        ]
+      },
+      {
+        "title": "內建工具集",
+        "items": [
+          {
+            "title": "File Tools",
+            "desc": "engine/tools/file_tool.py，提供 read_file/write_file/edit_file/apply_patch，含路徑穿越防護與致敏檔案目錄封鎖（.env、.env.local、.env.production、.ssh、.gitconfig 等）。"
+          },
+          {
+            "title": "Search Tools",
+            "desc": "engine/tools/search_tool.py，grep_file（regex 搜尋）+ glob_file（pathspec 遵守 .gitignore），支援 200 行 early-exit 加速。gitignore 快取減少重複解析。"
+          },
+          {
+            "title": "Todowrite",
+            "desc": "engine/tools/todowrite_tool.py，任務建立/更新/列表，持久化至 .opencode/todowrite.json，支援 pending/in_progress/completed/cancelled 狀態。"
+          },
+          {
+            "title": "Question Tool",
+            "desc": "engine/tools/question_tool.py，互動式詢問使用者，支援 header/question/options/multiple 多選，用於需要使用者確認的場景。"
+          },
+          {
+            "title": "Custom Tools + MCP",
+            "desc": "engine/tools/registry.py 實作 ToolRegistry singleton，動態註冊/反註冊工具。engine/tools/mcp_client.py 支援 MCP（Model Context Protocol）HTTP 連線。graph.py 在 tool_routing 時動態載入已註冊工具。"
+          },
+          {
+            "title": "LSP (experimental)",
+            "desc": "engine/tools/lsp_tool.py，6 個 async tool（go_to_definition/find_references/hover/document_symbols/completion/format_code），以 LSP_LANGUAGE_SERVERS 環境變數啟用。"
+          }
+        ]
+      },
+      {
+        "title": "操作介面",
+        "items": [
+          {
+            "title": "Telegram Bot",
+            "desc": "interface/tg_bot.py，LangGraph astream 串流輸出即時推送到群組。支援 /start、/set_project、/sync_rag、/forget、/memory_stats 指令。PM 節點 FINISHED 時顯示 Inline Keyboard（確認/退回）。雙管道模式：群組討論 + 頻道報告。超長訊息自動截斷 4096 字符。"
+          },
+          {
+            "title": "Git Review API",
+            "desc": "interface/git_review_api.py，FastAPI POST /git/review 接收 git diff，回傳 approved/rejected。pre-commit hook 自動在 git commit 前調用，審查拒絕中止提交。engine/git_audit.py 提供原子化 commit/push + rollback 容錯。"
+          },
+          {
+            "title": "任務儀表板",
+            "desc": "frontend_api/ FastAPI Web 前端，基本認證密碼登入。任務表格支援排序/篩選/全文搜尋，摘要卡片顯示全部/已完成/進行中/待實作數量，AC 進度條顯示每個任務驗收標準完成率，Chart.js 燃盡圖對比實際剩餘 vs 理想線。"
+          }
+        ]
+      },
+      {
+        "title": "Async + 效能優化",
+        "items": [
+          {
+            "title": "工具 Async 化",
+            "desc": "所有 I/O 工具改為 async def：search_tool 以 asyncio.to_thread() 包裹 IO 避免阻塞事件循環，file_tool 以 asyncio.to_thread() 包裹所有檔案操作，github_tool 從 PyGithub 遷移至 httpx.AsyncClient，web_scraper 從 requests 遷移至 httpx.AsyncClient。"
+          },
+          {
+            "title": "Chain 快取",
+            "desc": "engine/nodes/base.py/coder_node.py/researcher_node.py 以 per-role key 快取 prompt template + chain 組合，避免每次 invoke 重新建立。"
+          },
+          {
+            "title": "DAG Early-Exit",
+            "desc": "search_tool 支援 200 行 early-exit 限制，gitignore 快取減少重複的 pathspec 解析。"
+          }
+        ]
+      },
+      {
+        "title": "測試與驗證",
+        "items": [
+          {
+            "title": "整合測試",
+            "desc": "tests/ 目錄涵蓋 168 項測試（7 項 skipped 為 Redis 相關）。涵蓋全流程、多 Thread、路由限制、記憶體操作、安全檢查、工具函數、資料庫同步等。"
+          },
+          {
+            "title": "Mock Graph",
+            "desc": "engine/tests/mock_graph.py 提供 MockLLM + MemorySaver 測試圖，不需真實 LLM 或 Redis 即可執行端到端測試。"
+          },
+          {
+            "title": "驗證框架",
+            "desc": "engine/tests/verify_all.py 基於 config/verification_list.yaml 執行模組級系統驗證，以實質檢查（check_db_size、verify_connection）取代 lambda: True。"
+          },
+          {
+            "title": "AC Verifier",
+            "desc": "scripts/verify_ac.py 自動檢查任務驗收標準，以 4 個實質檢查函數取代 lambda stub，支援自動勾選確認。"
+          }
+        ]
+      },
+      {
+        "title": "DevOps 與部署",
+        "items": [
+          {
+            "title": "Docker Compose",
+            "desc": "docker-compose.yml 定義 8 項服務：inference-server（llama.cpp）、redis、bot-service（Telegram）、git-api（FastAPI）、coder-worker x2、frontend_api、frontend-react。scripts/start_all.sh 一鍵啟動。"
+          },
+          {
+            "title": "CI/CD",
+            "desc": "GitHub Actions 自動化工作流 + Docker Buildx 多平台建置。scripts/build.sh 整合建置腳本。"
+          },
+          {
+            "title": "分散式擴展",
+            "desc": "RedisSaver Checkpointer + Coder Worker 任務隊列，支援水平擴容。多個 coder-worker 實例可並行處理任務。"
+          },
+          {
+            "title": "Scripts",
+            "desc": "13 個腳本涵蓋啟動/停止（start_all.sh、stop_all.sh、start_dev.sh）、建置部署（build.sh、update-pages.sh、deploy）、模型下載（download_model.sh）、維護（memory_consolidation_cron.py、skill_maintenance_cron.py）、驗證（verify_ac.py）。"
+          }
+        ]
+      },
+      {
+        "title": "依賴管理",
+        "items": [
+          {
+            "title": "requirements-core.txt",
+            "desc": "基礎依賴鎖定，18 個 locked deps。5 個繼承式 requirements 檔案：requirements-bot.txt（完整安裝）、requirements-git-api.txt（僅 Git Review）、requirements-frontend.txt（僅前端儀表板）、requirements-worker.txt（僅 Coder Worker）。"
+          },
+          {
+            "title": "pyproject.toml",
+            "desc": "含 [project] metadata + optional-dependencies 分組（bot/worker/frontend/dev/all）+ tool.ruff + tool.pytest 設定。requires-python = \">=3.10\"。"
+          },
+          {
+            "title": "Type Hints",
+            "desc": "所有節點與核心模組補齊型別註釋。engine/helpers.py 提供 get_message_content() 統一處理 hasattr/isinstance 雙分支，取代 8 檔案 12 處重複 pattern。"
+          }
+        ]
+      },
+      {
+        "title": "進階優化（v2.0）",
+        "items": [
+          {
+            "title": "三層 Prompt 系統",
+            "desc": "Stable Layer + Skill Layer + Memory Layer，每個 Agent 獨立 TOOLS.md、USER.md、BOOTSTRAP.md。"
+          },
+          {
+            "title": "語意感知路由",
+            "desc": "語意分類 → 上下文感知 → 狀態追蹤三層路由，1-route bypass 跳過 LLM。"
+          },
+          {
+            "title": "統一錯誤處理",
+            "desc": "ErrorHandler 分類（timeout/rate limit/tool error）+ 指數退避重試 + 錯誤升級。"
+          },
+          {
+            "title": "Agent 節點客製化",
+            "desc": "PO/PM/QA/Security/Doc/DevOps 六種專業節點，各自結構化輸出。"
+          },
+          {
+            "title": "多類型審查門",
+            "desc": "TechSpec、代碼品質、安全、測試、文件五種審查，可配置閾值。"
+          },
+          {
+            "title": "智慧工具推薦",
+            "desc": "根據角色與任務類型動態推薦工具，顯示優先級與原因。"
+          },
+          {
+            "title": "動態並行度",
+            "desc": "任務權重表（CPU/Memory/IO/LLM）+ 系統負載監控，自動調整並行。"
+          },
+          {
+            "title": "Workflow 追蹤",
+            "desc": "WorkflowTracer 記錄路由決策，支援 Mermaid 流程圖匯出。"
+          }
+        ]
+      },
+      {
+        "title": "前端配置面板（v2.0）",
+        "items": [
+          {
+            "title": "角色檔案編輯器",
+            "desc": "Monaco Editor 編輯 SOUL.md、TOOLS.md、USER.md、BOOTSTRAP.md，支援 Preview。"
+          },
+          {
+            "title": "語意分類配置",
+            "desc": "選擇小型模型，顯示延遲、準確率、成本估算。"
+          },
+          {
+            "title": "規則路由開關",
+            "desc": "啟用/停用/自動三種模式，keyword/regex 匹配規則編輯。"
+          },
+          {
+            "title": "錯誤重試配置",
+            "desc": "各錯誤類型的重試次數與退避策略配置。"
+          },
+          {
+            "title": "審查閾值配置",
+            "desc": "測試覆蓋率、安全漏洞級別、代碼品質參數配置。"
+          },
+          {
+            "title": "工具推薦面板",
+            "desc": "顯示推薦工具清單、分組、優先級排序與原因。"
+          },
+          {
+            "title": "並行權重配置",
+            "desc": "任務類型權重滑桿，雷達圖視覺化。"
+          }
+        ]
+      },
+      {
+        "title": "版本管理",
+        "items": [
+          {
+            "title": "版本記錄",
+            "desc": "編輯時自動儲存，保留最近 10 個版本。"
+          },
+          {
+            "title": "一鍵回滾",
+            "desc": "立即還原至任何歷史版本。"
+          },
+          {
+            "title": "差異檢視",
+            "desc": "統一路徑差異檢視，加減行高亮顯示。"
+          }
+        ]
+      },
+      {
+        "title": "配置防護",
+        "items": [
+          {
+            "title": "即時驗證",
+            "desc": "儲存前驗證顯示錯誤和警告。"
+          },
+          {
+            "title": "健康檢查",
+            "desc": "查看所有角色配置狀態指示燈。"
+          },
+          {
+            "title": "安全重置",
+            "desc": "一鍵恢复出厂设置。"
+          }
+        ]
+      }
+    ]
+  },
+  "product": {
+    "hero": {
+      "title": "MindNav CodeAgent",
+      "subtitle": "多 Agent 協作的智慧程式碼生成系統",
+      "cta": "探索功能"
+    },
+    "features": {
+      "heading": "核心特色",
+      "items": [
+        {
+          "title": "多 Agent 協作",
+          "desc": "9 個專職 Agent（PO、PM、Architect、Coder、Security、QA、Doc、Researcher、DevOps）由 Supervisor 集中路由，分工完成需求分析到部署的完整生命週期"
+        },
+        {
+          "title": "LLM 工廠",
+          "desc": "統一推理接口，支援 OpenAI、NVIDIA NIM、HuggingFace、Ollama/GGUF、OpenRouter，具備多層 Fallback 自動故障轉移"
+        },
+        {
+          "title": "DAG 任務分解",
+          "desc": "動態將複雜任務拆解成可平行執行的子任務，Supervisor 1-route bypass 將每輪 LLM 呼叫從 9 次降至約 4 次"
+        },
+        {
+          "title": "安全沙盒",
+          "desc": "SafeShell 多層防護：白名單過濾、路徑限制、破壞性指令攔截、Shell Injection 7 種 pattern 封鎖、60 秒超時"
+        },
+        {
+          "title": "RAG 知識庫",
+          "desc": "ChromaDB + BM25 混合檢索，Tree-Sitter AST 切分，watchdog 自動同步，30 天 TTL 版本化與知識淬鍊"
+        },
+        {
+          "title": "三種操作介面",
+          "desc": "Telegram Bot（串流/鍵盤/雙管道）、Git Review API（pre-commit hook）、Web Dashboard（燃盡圖/AC 進度條）"
+        }
+      ]
+    },
+    "advanced": {
+      "heading": "Advanced Features (v2.0)",
+      "items": [
+        {
+          "title": "Semantic Routing",
+          "desc": "Intent-based vector similarity matching, 1-route bypass + route_optimization config"
+        },
+        {
+          "title": "Error Handling",
+          "desc": "TRANSIENT→exponential backoff, PERMANENT→escalate, VALIDATION→correct, max 5 retries"
+        },
+        {
+          "title": "Agent Customization",
+          "desc": "6 nodes with structured output, Security OWASP scan, DevOps 4-stage deployment"
+        },
+        {
+          "title": "Multi-Type Review",
+          "desc": "TechSpec/code quality/security/test coverage/documentation 5 reviewers"
+        },
+        {
+          "title": "Tool Recommendation",
+          "desc": "Role+task+state based tool recommendation, PermissionChecker integration"
+        },
+        {
+          "title": "Dynamic Parallelism",
+          "desc": "TaskWeight defines 10 task types, SystemLoadMonitor adjusts"
+        },
+        {
+          "title": "Workflow Tracing",
+          "desc": "Mermaid flowchart export, 10 debug API endpoints"
+        }
+      ]
+    },
+    "roles": {
+      "heading": "九大角色",
+      "desc": "預設工作流：User → PO → PM → Architect → Coder → Security → QA → DevOps → Doc"
+    },
+    "arch": {
+      "heading": "架構",
+      "desc": "Supervisor 集中路由，Agent 分工協作，Tools 層統一提供能力"
+    },
+    "tech": {
+      "heading": "技術棧"
+    }
+  },
+  "guide": {
+    "heading": "快速開始",
+    "tabs": {
+      "pip": "Python 安裝",
+      "docker": "Docker 部署"
+    },
+    "pip": {
+      "title": "本地 Python 啟動",
+      "steps": [
+        {
+          "title": "安裝依賴",
+          "code": "# 選擇其一\npip install -r requirements-bot.txt       # 完整安裝\npip install -r requirements-git-api.txt   # 僅 Git Review\npip install -r requirements-frontend.txt  # 僅前端"
+        },
+        {
+          "title": "下載模型",
+          "code": "# 本地 GGUF\n./scripts/download_model.sh\n\n# 或 Ollama\nollama pull qwen2.5-coder:7b"
+        },
+        {
+          "title": "配置環境",
+          "code": "cp .env.example .env\n# 編輯 .env 填入以下 API Key：\n#   NVIDIA_API_KEY      NVIDIA NIM（被 nvidia: 引用）\n#   TELEGRAM_BOT_TOKEN  Telegram Bot\n#   TAVILY_API_KEY      Tavily 搜尋\n# 模型設定在 config/agents.yaml"
+        },
+        {
+          "title": "啟動服務",
+          "code": "./scripts/start_all.sh     # 一鍵啟動（推薦）\n\n# 或個別啟動\npython3 interface/tg_bot.py            # Telegram Bot\npython3 interface/git_review_api.py    # Git Review API (port 8001)\npython3 -m llama_cpp.server --model models/qwen2.5-coder-7b-instruct.Q4_K_M.gguf --port 8000"
+        },
+        {
+          "title": "安裝 Git Hook（可選）",
+          "code": "ln -s ../../scripts/pre-commit-review.sh .git/hooks/pre-commit"
+        }
+      ]
+    },
+    "docker": {
+      "title": "Docker Compose 一鍵啟動",
+      "steps": [
+        {
+          "title": "前置需求",
+          "code": "# 安裝 Docker Desktop\n# https://www.docker.com/products/docker-desktop/\n\n# 確認可用\ndocker --version"
+        },
+        {
+          "title": "配置環境變數",
+          "code": "cp .env.example .env\n# 填入必要 API Key（NVIDIA_API_KEY、TELEGRAM_BOT_TOKEN 等）\n# 系統會自動載入 ~/.env 或 ./.env"
+        },
+        {
+          "title": "一鍵啟動",
+          "code": "./scripts/start_all.sh"
+        },
+        {
+          "title": "檢視啟動狀態",
+          "code": "✅ 系統已啟動\n   - 推理伺服器: http://localhost:8000/v1\n   - Git Review:  http://localhost:8001/docs\n   - 後端 API:    http://localhost:18080/docs\n   - 前端儀表板:  https://localhost\n\n停止: docker compose -f docker-compose.yml down"
+        }
+      ]
+    },
+    "note": "共 8 項服務：inference-server、redis、bot-service、git-api、coder-worker x2、frontend_api、frontend-react",
+    "config_heading": "下一步",
+    "config_items": [
+      {
+        "title": "了解所有功能",
+        "link": "#/features",
+        "desc": "查看完整的實作功能列表與運作原理"
+      },
+      {
+        "title": "查閱配置文件",
+        "link": "#/docs",
+        "desc": ".env 變數參考、agents.yaml 結構、腳本說明"
+      }
+    ]
+  },
+  "docs": {
+    "heading": "配置與使用文件",
+    "desc": ".env 變數、config/agents.yaml 結構、腳本參考、部署說明",
+    "sections": [
+      {
+        "title": ".env 變數參考",
+        "desc": ".env 僅存放 secrets（API Key），其餘模型配置在 config/agents.yaml",
+        "table": {
+          "headers": [
+            "變數",
+            "用途",
+            "範例"
+          ],
+          "rows": [
+            [
+              "NVIDIA_API_KEY",
+              "NVIDIA NIM API Key（引用 nvidia:）",
+              "nvapi-xxx"
+            ],
+            [
+              "HF_API_KEY",
+              "HuggingFace Inference API Key（引用 hf:）",
+              "hf_xxx"
+            ],
+            [
+              "TAVILY_API_KEY",
+              "Tavily Search API Key",
+              "tvly-xxx"
+            ],
+            [
+              "TELEGRAM_BOT_TOKEN",
+              "Telegram Bot Token",
+              "123:ABC"
+            ],
+            [
+              "TELEGRAM_CHAT_ID",
+              "允許的聊天 ID",
+              "-100123456"
+            ],
+            [
+              "TELEGRAM_REPORT_CHANNEL_ID",
+              "報告頻道 ID",
+              "-100789012"
+            ],
+            [
+              "LSP_LANGUAGE_SERVERS",
+              "LSP 伺服器路徑（實驗性）",
+              "{\"python\": \"pylsp\"}"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "config/agents.yaml 結構",
+        "desc": "模型配置、角色定義、路由優化、RAG 設定",
+        "code": "providers:\n  nvidia:\n    api_url: https://integrate.api.nvidia.com/v1\n  hf:\n    api_url: https://api-inference.huggingface.co/v1\n\nagents:\n  <role>:\n    role: <name>\n    model: nvidia:<model_name>\n    fallback:\n      - nvidia:<fallback_model>\n    system_prompt: >\n      <prompt text>\n    authorized_skills:\n      - <skill_name>\n\nroute_optimization:\n  enable_skip_llm_for_single_route: true\n  default_to_non_pm_when_two_options: true\n\nsupervisor_workflow:\n  default_next: \"PO\"\n  transitions:\n    <sender>: [<allowed_next_nodes>]\n\nrag_config: ...\ngit_audit_policy: ...\nmemory_policy: ..."
+      },
+      {
+        "title": "路由優化",
+        "items": [
+          {
+            "title": "enable_skip_llm_for_single_route",
+            "desc": "當只有 1 個路由選項時跳過 LLM 呼叫。PO, Architect, Security, Doc, Researcher, DevOps 為 1-route，零 LLM 呼叫。"
+          },
+          {
+            "title": "default_to_non_pm_when_two_options",
+            "desc": "當 2 個選項包含 PM 時，預設選擇非 PM 選項以減少不必要的 PM 參與。"
+          },
+          {
+            "title": "影響",
+            "desc": "每個工作流程循環的 LLM 呼叫次數從 9 次減少到 ~4 次。"
+          }
+        ]
+      },
+      {
+        "title": "RAG 配置",
+        "code": "rag_config:\n  collection_name: <project>\n  repo_path: <path>\n  persist_directory: data/chroma_db\n  chunk_size: 500\n  chunk_overlap: 50\n  retriever_k: 4\n  embedding_model: BAAI/bge-large-zh-v1.5"
+      },
+      {
+        "title": "記憶體配置",
+        "code": "memory_policy:\n  session_ttl_seconds: 86400\n  max_history_tokens: 4000\n  compression_threshold: 3000\n  redis_url: redis://localhost:6379"
+      },
+      {
+        "title": "Git 審計策略",
+        "code": "git_audit_policy:\n  allowed_commands:\n    - status\n    - diff\n    - log\n    - add\n    - commit\n    - push\n  atomic_push: true\n  rollback_on_failure: true"
+      },
+      {
+        "title": "腳本參考",
+        "desc": "scripts/ 目錄下 13 個腳本",
+        "items": [
+          {
+            "title": "start_all.sh",
+            "desc": "Docker Compose 一鍵啟動 (8 個服務)，自動載入 ~/.env → ./.env，遮罩 env 輸出。"
+          },
+          {
+            "title": "stop_all.sh",
+            "desc": "停止所有 Docker 服務。"
+          },
+          {
+            "title": "start_dev.sh",
+            "desc": "開發模式啟動。"
+          },
+          {
+            "title": "build.sh",
+            "desc": "建置腳本。"
+          },
+          {
+            "title": "update-pages.sh",
+            "desc": "更新 gh-pages 產品頁面。"
+          },
+          {
+            "title": "download_model.sh",
+            "desc": "下載本地 GGUF 模型。"
+          },
+          {
+            "title": "pre-commit-review.sh",
+            "desc": "Git pre-commit hook，自動呼叫 Git Review API。"
+          },
+          {
+            "title": "verify_ac.py",
+            "desc": "AC 自動驗證，包含 4 個實質檢查函數。"
+          },
+          {
+            "title": "memory_consolidation_cron.py",
+            "desc": "記憶體整合 cron 腳本。"
+          },
+          {
+            "title": "skill_maintenance_cron.py",
+            "desc": "技能維護 cron 腳本。"
+          },
+          {
+            "title": "restart_frontend.sh",
+            "desc": "重啟前端儀表板。"
+          },
+          {
+            "title": "start_frontend.sh",
+            "desc": "啟動前端儀表板。"
+          },
+          {
+            "title": "run_production.py",
+            "desc": "生產環境 Python 腳本。"
+          }
+        ]
+      },
+      {
+        "title": "Docker 服務",
+        "desc": "docker-compose.yml 定義了 8 個服務",
+        "table": {
+          "headers": [
+            "服務",
+            "描述",
+            "連接埠"
+          ],
+          "rows": [
+            [
+              "inference-server",
+              "llama.cpp 推理",
+              "8000"
+            ],
+            [
+              "redis",
+              "Redis 記憶體資料庫",
+              "6379"
+            ],
+            [
+              "bot-service",
+              "Telegram Bot",
+              "-"
+            ],
+            [
+              "git-api",
+              "Git Review FastAPI",
+              "8001"
+            ],
+            [
+              "coder-worker (x2)",
+              "Coder Worker 任務",
+              "-"
+            ],
+            [
+              "frontend_api",
+              "後端 API",
+              "18080"
+            ],
+            [
+              "frontend-react",
+              "靜態產品頁面",
+              "443"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "CI/CD Pipeline",
+        "desc": "GitHub Actions: push → lint → test → build → deploy",
+        "code": "# .github/workflows/\n- python lint (ruff)\n- pytest (168 個測試)\n- Docker Buildx build\n- gh-pages deploy (frontend)"
+      },
+      {
+        "title": "執行測試",
+        "desc": "當前狀態：168 個通過，7 個跳過，0 個失敗，0 個錯誤",
+        "code": "# 執行所有測試\npytest tests/ -v\n\n# 執行特定測試群組\npytest tests/test_security.py -v    # 安全性 (22 個測試)\npytest tests/test_file_tool.py -v   # 檔案工具 (14 個測試)\npytest tests/test_permission.py -v  # 權限 (9 個測試)\n\n# 執行驗證框架\npython engine/tests/verify_all.py\n\n# 執行 AC 驗證\npython scripts/verify_ac.py"
+      },
+      {
+        "title": "Docker 指令快速參考",
+        "code": "# 啟動\n./scripts/start_all.sh\n\n# 停止\ndocker compose -f docker-compose.yml down\n\n# 查看 Log\ndocker compose logs -f bot-service\ndocker compose logs -f coder-worker\n\n# 重啟單一服務\ndocker compose restart git-api\n\n# 重建並啟動\ndocker compose up -d --build"
+      }
+    ]
+  },
+  "app": {
+    "name": "中文",
+    "nav": {
+      "product": "功能",
+      "guide": "指南",
+      "docs": "文件"
+    },
+    "footer": "基於 LangGraph 的多代理協作框架"
+  }
+}

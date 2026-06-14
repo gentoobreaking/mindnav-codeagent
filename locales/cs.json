@@ -1,0 +1,707 @@
+{
+  "features": {
+    "heading": "Všechny implementované funkce",
+    "desc": "Od základního frameworku po rozšíření, 69 úkolů (T001-T122) dokončeno",
+    "groups": [
+      {
+        "title": "Základní framework",
+        "items": [
+          {
+            "title": "LangGraph StateGraph",
+            "desc": "Topologie spolupráce multi-agent. MemorySaver a RedisSaver Checkpointer."
+          },
+          {
+            "title": "Rozdělení uzlů",
+            "desc": "12 nezávislých souborů uzlů v engine/nodes/. Factory function."
+          },
+          {
+            "title": "Async sjednocení",
+            "desc": "Všechny uzly v async def + ainvoke(). Podpora streamingu astream."
+          },
+          {
+            "title": "Supervisor Routing",
+            "desc": "3 úrovně priority: @mention → description-driven → transitions fallback."
+          },
+          {
+            "title": "Router Agent",
+            "desc": "Strukturovaný výstup routing. Klasifikace do code/spec/live_log/web_search."
+          }
+        ]
+      },
+      {
+        "title": "LLM Factory",
+        "items": [
+          {
+            "title": "LLMFactory",
+            "desc": "Jednotné inferenční rozhraní v engine/llm_factory.py. Vícvrstevný Fallback."
+          },
+          {
+            "title": "Bezpečnost API Key",
+            "desc": "mask_api_key() automaticky maskuje (první 4 + poslední 4 znaky)."
+          },
+          {
+            "title": "API Key Safety",
+            "desc": "Auto-masked in logs (first 4 + last 4 chars), exceptions also masked before logging."
+          },
+          {
+            "title": "ContextManager",
+            "desc": "Auto message trimming + LLM summary compression via LLMFactory, no hardcoded models."
+          }
+        ]
+      },
+      {
+        "title": "RAG Znalostní báze",
+        "items": [
+          {
+            "title": "ChromaDB + BM25",
+            "desc": "Vektorová databáze ChromaDB s embeddingy BAAI/bge-large-zh-v1.5. Ensemble Retriever (Vector 0.7 + BM25 0.3)."
+          },
+          {
+            "title": "Tree-Sitter AST Chunking",
+            "desc": "Dělení kódu podle struktury AST pro Python/JS/TS, zachování integrity kontextu."
+          },
+          {
+            "title": "Auto-synchronizace",
+            "desc": "Sledování souborů watchdog s 600s debounce. Ruční /sync_rag přes Telegram."
+          },
+          {
+            "title": "TTL Verzování",
+            "desc": "Formát project_repo_YYYYMMDD, 30denní retence, archivace před smazáním."
+          }
+        ]
+      },
+      {
+        "title": "Bezpečnost",
+        "items": [
+          {
+            "title": "SafeShell",
+            "desc": "Whitelist, omezení cesty, blokování destruktivních příkazů, timeout 60s."
+          },
+          {
+            "title": "Ochrana před injekcí",
+            "desc": "shell=True→shell=False, blokuje 7 vzorců injekce."
+          },
+          {
+            "title": "Permission Layer",
+            "desc": "per-agent allow/ask/deny + glob patterns. Výchozí: allow."
+          },
+          {
+            "title": "Git Subcommand Whitelist",
+            "desc": "Allows status/diff/log/add, blocks push/reset/commit. Dict[str, List[str]] format."
+          }
+        ]
+      },
+      {
+        "title": "Pokročilé funkce agenta",
+        "items": [
+          {
+            "title": "Registr agentů",
+            "desc": "Každý agent definuje režim (primary/supervisor/subagent) a popis. Směrování založené na popisu."
+          },
+          {
+            "title": "Podřízená relace",
+            "desc": "Až 3 úrovně rekurze. Supervisor sleduje životní cyklus, spojuje výsledky. Operace spawn/resume/abort."
+          },
+          {
+            "title": "Přepínání režimů",
+            "desc": "Parsování zmínek @agent_name s vyšší prioritou než popis. Vynucování omezení režimu."
+          },
+          {
+            "title": "Tokenový rozpočet",
+            "desc": "Kvóta tokenů na konverzaci s automatickou sumarizací nebo ukončením při překročení prahu."
+          }
+        ]
+      },
+      {
+        "title": "Vestavěné nástroje",
+        "items": [
+          {
+            "title": "File Tools",
+            "desc": "read/write/edit/apply_patch s ochranou cesty a blokováním citlivých souborů."
+          },
+          {
+            "title": "Search Tools",
+            "desc": "grep (regex) + glob (pathspec .gitignore)."
+          },
+          {
+            "title": "Todowrite",
+            "desc": "CRUD úkolů, perzistence v .opencode/todowrite.json."
+          },
+          {
+            "title": "Question Tool",
+            "desc": "Interactive user prompts with header/question/options/multiple support."
+          },
+          {
+            "title": "Custom Tools + MCP",
+            "desc": "ToolRegistry singleton for dynamic registration. MCP HTTP client support."
+          },
+          {
+            "title": "LSP (experimental)",
+            "desc": "6 async LSP tools guarded by LSP_LANGUAGE_SERVERS env var."
+          }
+        ]
+      },
+      {
+        "title": "Rozhraní",
+        "items": [
+          {
+            "title": "Telegram Bot",
+            "desc": "Streamovaný výstup LangGraph astream, příkazy /start /set_project /sync_rag, inline klávesnice, dvoukanálový režim, zkrácení na 4096 znaků."
+          },
+          {
+            "title": "Git Review API",
+            "desc": "FastAPI POST /git/review, automatické volání hooku pre-commit, atomický commit/push s rollbackem."
+          },
+          {
+            "title": "Dashboard",
+            "desc": "Webový frontend s přihlášením, řaditelná tabulka úkolů, indikátory AC, burn-down graf Chart.js."
+          }
+        ]
+      },
+      {
+        "title": "Async & Výkon",
+        "items": [
+          {
+            "title": "Async nástrojů",
+            "desc": "Všechny I/O nástroje převedeny na async def pomocí asyncio.to_thread() a httpx.AsyncClient."
+          },
+          {
+            "title": "Cache řetězců",
+            "desc": "Cachování šablon promptů + řetězců pro jednotlivé role, aby se zabránilo znovuvytváření při každém volání."
+          },
+          {
+            "title": "DAG Early-Exit",
+            "desc": "Limit 200 řádků v search_tool, cache gitignore pro snížení opakovaného parsování."
+          }
+        ]
+      },
+      {
+        "title": "Testování a ověřování",
+        "items": [
+          {
+            "title": "Integrační testy",
+            "desc": "168 testů (7 přeskočeno pro Redis). Pokrývá toky, směrování, paměť, bezpečnost, nástroje, synchronizaci DB."
+          },
+          {
+            "title": "Mock Graph",
+            "desc": "Testovací graf MockLLM + MemorySaver nevyžadující skutečné LLM ani Redis."
+          },
+          {
+            "title": "Ověřovací framework",
+            "desc": "Systémové ověřování na úrovni modulů přes config/verification_list.yaml se skutečnými kontrolami."
+          },
+          {
+            "title": "AC Verifier",
+            "desc": "scripts/verify_ac.py automaticky kontroluje kritéria přijetí pomocí 4 kontrolních funkcí."
+          }
+        ]
+      },
+      {
+        "title": "DevOps a nasazení",
+        "items": [
+          {
+            "title": "Docker Compose",
+            "desc": "8 služeb: inference-server, redis, bot-service, git-api, coder-worker x2, frontend_api, frontend-react."
+          },
+          {
+            "title": "CI/CD",
+            "desc": "GitHub Actions + Docker Buildx pro víceplatformní sestavení."
+          },
+          {
+            "title": "Distribuované škálování",
+            "desc": "RedisSaver + fronta úkolů Coder Worker pro horizontální škálování."
+          },
+          {
+            "title": "Skripty",
+            "desc": "13 skryptů: start/stop, sestavení/nasazení, stahování modelů, údržba, ověřování."
+          }
+        ]
+      },
+      {
+        "title": "Správa závislostí",
+        "items": [
+          {
+            "title": "Hierarchie požadavků",
+            "desc": "requirements-core.txt (18 uzamčených deps) s 5 děděnými soubory pro instalaci podle rolí."
+          },
+          {
+            "title": "pyproject.toml",
+            "desc": "Metadata projektu, volitelné skupiny závislostí, konfigurace ruff/pytest. requires-python = \">=3.10\"."
+          },
+          {
+            "title": "Type Hints",
+            "desc": "Typové anotace ve všech uzlech a jádře. Helper get_message_content() eliminuje 12 duplicit v 8 souborech."
+          }
+        ]
+      },
+      {
+        "title": "Version Management",
+        "items": [
+          {
+            "title": "Version History",
+            "desc": "Auto-save on edit, keep last 10 versions per file."
+          },
+          {
+            "title": "One-Click Rollback",
+            "desc": "Restore any historical version instantly."
+          },
+          {
+            "title": "Diff Viewer",
+            "desc": "Unified diff view with add/remove highlighting."
+          },
+          {
+            "title": "Agent Nodes",
+            "desc": "PO/PM/QA/Security/Doc/DevOps six specialized nodes with structured output."
+          },
+          {
+            "title": "Multi-Type Review",
+            "desc": "TechSpec, code quality, security, test, five review types with configurable thresholds."
+          },
+          {
+            "title": "Tool Recommender",
+            "desc": "Dynamic tool recommendation by role/task type, showing priority and reason."
+          },
+          {
+            "title": "Dynamic Parallelism",
+            "desc": "Task weight table (CPU/Memory/IO/LLM) + system load monitoring."
+          },
+          {
+            "title": "Workflow Tracing",
+            "desc": "WorkflowTracer records routing decisions, supports Mermaid export."
+          }
+        ]
+      },
+      {
+        "title": "Config Protection",
+        "items": [
+          {
+            "title": "Real-Time Validation",
+            "desc": "Validate before save, show errors and warnings."
+          },
+          {
+            "title": "Health Check",
+            "desc": "View all roles config status with indicator lights."
+          },
+          {
+            "title": "Safe Reset",
+            "desc": "One-click restore to factory template."
+          },
+          {
+            "title": "Error Retry Config",
+            "desc": "Retry count and backoff strategy per error type."
+          },
+          {
+            "title": "Review Threshold",
+            "desc": "Test coverage, security level, code quality params."
+          },
+          {
+            "title": "Tool Panel",
+            "desc": "Recommended tools with grouping, priority and reason."
+          },
+          {
+            "title": "Task Weights",
+            "desc": "Task weight sliders, radar chart visualization."
+          }
+        ]
+      },
+      {
+        "title": "Version Management",
+        "items": [
+          {
+            "title": "Version History",
+            "desc": "Auto-save on edit, keep last 10 versions per file."
+          },
+          {
+            "title": "One-Click Rollback",
+            "desc": "Restore any historical version instantly."
+          },
+          {
+            "title": "Diff Viewer",
+            "desc": "Unified diff view with add/remove highlighting."
+          }
+        ]
+      },
+      {
+        "title": "Config Protection",
+        "items": [
+          {
+            "title": "Real-Time Validation",
+            "desc": "Validate before save, show errors and warnings."
+          },
+          {
+            "title": "Health Check",
+            "desc": "View all roles config status with indicator lights."
+          },
+          {
+            "title": "Safe Reset",
+            "desc": "One-click restore to factory template."
+          }
+        ]
+      }
+    ]
+  },
+  "product": {
+    "hero": {
+      "title": "MindNav CodeAgent",
+      "subtitle": "Inteligentní systém generování kódu s více agenty",
+      "cta": "Prozkoumat"
+    },
+    "features": {
+      "heading": "Hlavní funkce",
+      "items": [
+        {
+          "title": "Spolupráce více agentů",
+          "desc": "9 specializovaných agentů (PO, PM, Architect, Coder, Security, QA, Doc, Researcher, DevOps) orchestrovaných Supervisor"
+        },
+        {
+          "title": "LLM Factory",
+          "desc": "Jednotné rozhraní pro OpenAI, NVIDIA NIM, HuggingFace, Ollama/GGUF, OpenRouter s víceúrovňovým fallback"
+        },
+        {
+          "title": "DAG dekompozice úkolů",
+          "desc": "Dynamické rozdělení složitých úkolů na paralelní dílčí úkoly; 1-route bypass snižuje volání LLM z 9 na ~4"
+        },
+        {
+          "title": "Bezpečná sandbox",
+          "desc": "SafeShell: filtrování whitelist, omezení cesty, blokování destruktivních příkazů, 7 vzorců injekce, timeout 60s"
+        },
+        {
+          "title": "RAG znalostní báze",
+          "desc": "Hybridní vyhledávání ChromaDB + BM25, Tree-Sitter AST chunking, automatická synchronizace watchdog, TTL verzování 30 dní"
+        },
+        {
+          "title": "Tři rozhraní",
+          "desc": "Telegram Bot (streaming/keyboard/dual-channel), Git Review API (pre-commit hook), Web Dashboard (burndown/AC)"
+        }
+      ]
+    },
+    "roles": {
+      "heading": "9 rolí agentů",
+      "desc": "Výchozí pracovní postup: User → PO → PM → Architect → Coder → Security → QA → DevOps → Doc"
+    },
+    "arch": {
+      "heading": "Architektura",
+      "desc": "Centrální směrování Supervisor, specializovaná spolupráce agentů, jednotná vrstva Tools"
+    },
+    "tech": {
+      "heading": "Tech stack"
+    },
+    "advanced": {
+      "heading": "Advanced Features (v2.0)",
+      "items": [
+        {
+          "title": "Semantic Routing",
+          "desc": "Intent-based vector similarity matching, 1-route bypass + route_optimization config"
+        },
+        {
+          "title": "Error Handling",
+          "desc": "TRANSIENT→exponential backoff, PERMANENT→escalate, VALIDATION→correct, max 5 retries"
+        },
+        {
+          "title": "Agent Customization",
+          "desc": "6 nodes with structured output, Security OWASP scan, DevOps 4-stage deployment"
+        },
+        {
+          "title": "Multi-Type Review",
+          "desc": "TechSpec/code quality/security/test coverage/documentation 5 reviewers"
+        },
+        {
+          "title": "Tool Recommendation",
+          "desc": "Role+task+state based tool recommendation, PermissionChecker integration"
+        },
+        {
+          "title": "Dynamic Parallelism",
+          "desc": "TaskWeight defines 10 task types, SystemLoadMonitor adjusts"
+        },
+        {
+          "title": "Workflow Tracing",
+          "desc": "Mermaid flowchart export, 10 debug API endpoints"
+        }
+      ]
+    }
+  },
+  "guide": {
+    "heading": "Rychlý start",
+    "tabs": {
+      "pip": "Instalace Python",
+      "docker": "Nasazení Docker"
+    },
+    "pip": {
+      "title": "Lokální nastavení Python",
+      "steps": [
+        {
+          "title": "Nainstalovat závislosti",
+          "code": "pip install -r requirements-bot.txt"
+        },
+        {
+          "title": "Stáhnout model",
+          "code": "./scripts/download_model.sh\nollama pull qwen2.5-coder:7b"
+        },
+        {
+          "title": "Nastavit prostředí",
+          "code": "cp .env.example .env"
+        },
+        {
+          "title": "Spustit služby",
+          "code": "./scripts/start_all.sh"
+        },
+        {
+          "title": "Nainstalovat Git Hook (volitelné)",
+          "code": "ln -s ../../scripts/pre-commit-review.sh .git/hooks/pre-commit"
+        }
+      ]
+    },
+    "docker": {
+      "title": "Docker Compose jedním kliknutím",
+      "steps": [
+        {
+          "title": "Požadavky",
+          "code": "docker --version"
+        },
+        {
+          "title": "Konfigurace",
+          "code": "cp .env.example .env"
+        },
+        {
+          "title": "Spustit",
+          "code": "./scripts/start_all.sh"
+        },
+        {
+          "title": "Ověřit",
+          "code": "✅ Systém spuštěn"
+        }
+      ]
+    },
+    "note": "8 služeb",
+    "config_heading": "Další kroky",
+    "config_items": [
+      {
+        "title": "Funkce",
+        "link": "#/features",
+        "desc": "Seznam funkcí"
+      },
+      {
+        "title": "Dokumentace",
+        "link": "#/docs",
+        "desc": "Reference .env, struktura agents.yaml"
+      }
+    ]
+  },
+  "docs": {
+    "heading": "Konfigurace a použití",
+    "desc": ".env proměnné, struktura config/agents.yaml, referenční skripty, průvodce nasazením",
+    "sections": [
+      {
+        "title": ".env Proměnné",
+        "desc": ".env ukládá pouze tajemství (API klíče). Konfigurace modelu je v config/agents.yaml",
+        "table": {
+          "headers": [
+            "Proměnná",
+            "Účel",
+            "Příklad"
+          ],
+          "rows": [
+            [
+              "NVIDIA_API_KEY",
+              "API klíč NVIDIA NIM (odkazováno nvidia:)",
+              "nvapi-xxx"
+            ],
+            [
+              "HF_API_KEY",
+              "API klíč HuggingFace Inference (odkazováno hf:)",
+              "hf_xxx"
+            ],
+            [
+              "TAVILY_API_KEY",
+              "API klíč pro vyhledávání Tavily",
+              "tvly-xxx"
+            ],
+            [
+              "TELEGRAM_BOT_TOKEN",
+              "Token Telegram Bota",
+              "123:ABC"
+            ],
+            [
+              "TELEGRAM_CHAT_ID",
+              "Povolené ID chatu",
+              "-100123456"
+            ],
+            [
+              "TELEGRAM_REPORT_CHANNEL_ID",
+              "ID kanálu pro hlášení",
+              "-100789012"
+            ],
+            [
+              "LSP_LANGUAGE_SERVERS",
+              "Cesty k LSP serverům (experimentální)",
+              "{\"python\": \"pylsp\"}"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Struktura config/agents.yaml",
+        "desc": "Konfigurace modelu, definice rolí, optimalizace tras, nastavení RAG",
+        "code": "providers:\n  nvidia:\n    api_url: https://integrate.api.nvidia.com/v1\n  hf:\n    api_url: https://api-inference.huggingface.co/v1\n\nagents:\n  <role>:\n    role: <name>\n    model: nvidia:<model_name>\n    fallback:\n      - nvidia:<fallback_model>\n    system_prompt: >\n      <prompt text>\n    authorized_skills:\n      - <skill_name>\n\nroute_optimization:\n  enable_skip_llm_for_single_route: true\n  default_to_non_pm_when_two_options: true\n\nsupervisor_workflow:\n  default_next: \"PO\"\n  transitions:\n    <sender>: [<allowed_next_nodes>]\n\nrag_config: ...\ngit_audit_policy: ...\nmemory_policy: ..."
+      },
+      {
+        "title": "Optimalizace tras",
+        "items": [
+          {
+            "title": "enable_skip_llm_for_single_route",
+            "desc": "Přeskočit volání LLM, pokud je k dispozici pouze jedna možnost trasy. PO, Architect, Security, Doc, Researcher, DevOps jsou 1-cesty, nulové volání LLM."
+          },
+          {
+            "title": "default_to_non_pm_when_two_options",
+            "desc": "Pokud 2 možnosti zahrnují PM, výchozí je možnost bez PM, aby se snížila zbytečná účast PM."
+          },
+          {
+            "title": "Dopad",
+            "desc": "Volání LLM snížena z 9 na ~4 za kolo pracovního postupu."
+          }
+        ]
+      },
+      {
+        "title": "Konfigurace RAG",
+        "code": "rag_config:\n  collection_name: <project>\n  repo_path: <path>\n  persist_directory: data/chroma_db\n  chunk_size: 500\n  chunk_overlap: 50\n  retriever_k: 4\n  embedding_model: BAAI/bge-large-zh-v1.5"
+      },
+      {
+        "title": "Konfigurace paměti",
+        "code": "memory_policy:\n  session_ttl_seconds: 86400\n  max_history_tokens: 4000\n  compression_threshold: 3000\n  redis_url: redis://localhost:6379"
+      },
+      {
+        "title": "Politika auditu Git",
+        "code": "git_audit_policy:\n  allowed_commands:\n    - status\n    - diff\n    - log\n    - add\n    - commit\n    - push\n  atomic_push: true\n  rollback_on_failure: true"
+      },
+      {
+        "title": "Referenční skripty",
+        "desc": "13 skriptů v adresáři scripts/",
+        "items": [
+          {
+            "title": "start_all.sh",
+            "desc": "Docker Compose spuštění jedním kliknutím (8 služeb), automaticky načítá ~/.env → ./.env, maskovaný výstup prostředí."
+          },
+          {
+            "title": "stop_all.sh",
+            "desc": "Zastaví všechny Docker služby."
+          },
+          {
+            "title": "start_dev.sh",
+            "desc": "Spuštění v režimu vývoje."
+          },
+          {
+            "title": "build.sh",
+            "desc": "Skript sestavení."
+          },
+          {
+            "title": "update-pages.sh",
+            "desc": "Aktualizuje stránku produktu na gh-pages."
+          },
+          {
+            "title": "download_model.sh",
+            "desc": "Stáhne lokální model GGUF."
+          },
+          {
+            "title": "pre-commit-review.sh",
+            "desc": "Git pre-commit hook, automaticky volá Git Review API."
+          },
+          {
+            "title": "verify_ac.py",
+            "desc": "Automatické ověření AC se 4 věcnými kontrolními funkcemi."
+          },
+          {
+            "title": "memory_consolidation_cron.py",
+            "desc": "Cron skript pro konsolidaci paměti."
+          },
+          {
+            "title": "skill_maintenance_cron.py",
+            "desc": "Cron skript pro údržbu dovedností."
+          },
+          {
+            "title": "restart_frontend.sh",
+            "desc": "Restartuje frontendový panel."
+          },
+          {
+            "title": "start_frontend.sh",
+            "desc": "Spustí frontendový panel."
+          },
+          {
+            "title": "run_production.py",
+            "desc": "Python skript pro produkční režim."
+          }
+        ]
+      },
+      {
+        "title": "Docker služby",
+        "desc": "docker-compose.yml definuje 8 služeb",
+        "table": {
+          "headers": [
+            "Služba",
+            "Popis",
+            "Port"
+          ],
+          "rows": [
+            [
+              "inference-server",
+              "inference llama.cpp",
+              "8000"
+            ],
+            [
+              "redis",
+              "In-memory DB Redis",
+              "6379"
+            ],
+            [
+              "bot-service",
+              "Telegram Bot",
+              "-"
+            ],
+            [
+              "git-api",
+              "Git Review FastAPI",
+              "8001"
+            ],
+            [
+              "coder-worker (x2)",
+              "úkoly Coder Worker",
+              "-"
+            ],
+            [
+              "frontend_api",
+              "Backend API",
+              "18080"
+            ],
+            [
+              "frontend-react",
+              "Statická produktová stránka",
+              "443"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "CI/CD Pipeline",
+        "desc": "GitHub Actions: push → lint → test → build → deploy",
+        "code": "# .github/workflows/\n- python lint (ruff)\n- pytest (168 testů)\n- Docker Buildx build\n- gh-pages deploy (frontend)"
+      },
+      {
+        "title": "Spuštění testů",
+        "desc": "Aktuální stav: 168 prošlo, 7 přeskočeno, 0 selhalo, 0 chyb",
+        "code": "# Spustit všechny testy\npytest tests/ -v\n\n# Spustit specifické skupiny testů\npytest tests/test_security.py -v    # Bezpečnost (22 testů)\npytest tests/test_file_tool.py -v   # Nástroje pro soubory (14 testů)\npytest tests/test_permission.py -v  # Oprávnění (9 testů)\n\n# Spustit ověřovací framework\npython engine/tests/verify_all.py\n\n# Spustit ověření AC\npython scripts/verify_ac.py"
+      },
+      {
+        "title": "Rychlá reference Docker",
+        "code": "# Spustit\n./scripts/start_all.sh\n\n# Zastavit\ndocker compose -f docker-compose.yml down\n\n# Zobrazit logy\ndocker compose logs -f bot-service\ndocker compose logs -f coder-worker\n\n# Restartovat jednu službu\ndocker compose restart git-api\n\n# Přestavět a spustit\ndocker compose up -d --build"
+      }
+    ]
+  },
+  "app": {
+    "name": "Čeština",
+    "nav": {
+      "product": "Funkce",
+      "guide": "Průvodce",
+      "docs": "Dokumentace"
+    },
+    "footer": "Multi-agentní framework založený na LangGraph"
+  }
+}

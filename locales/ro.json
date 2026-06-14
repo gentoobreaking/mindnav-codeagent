@@ -1,0 +1,707 @@
+{
+  "features": {
+    "heading": "Toate funcțiile implementate",
+    "desc": "De la framework-ul central la extensii, 69 de sarcini (T001-T122) finalizate",
+    "groups": [
+      {
+        "title": "Framework central",
+        "items": [
+          {
+            "title": "LangGraph StateGraph",
+            "desc": "Topologie de colaborare multi-agent. MemorySaver și RedisSaver Checkpointer."
+          },
+          {
+            "title": "Separare noduri",
+            "desc": "12 fișiere de noduri independente în engine/nodes/. Factory function."
+          },
+          {
+            "title": "Async unificat",
+            "desc": "Toate nodurile în async def + ainvoke(). Suport streaming astream."
+          },
+          {
+            "title": "Routing Supervisor",
+            "desc": "3 niveluri de prioritate: @mention → description-driven → transitions fallback."
+          },
+          {
+            "title": "Router Agent",
+            "desc": "Routing cu ieșire structurată. Clasificare în code/spec/live_log/web_search."
+          }
+        ]
+      },
+      {
+        "title": "LLM Factory",
+        "items": [
+          {
+            "title": "LLMFactory",
+            "desc": "Interfață de inferență unificată în engine/llm_factory.py. Fallback multistrat."
+          },
+          {
+            "title": "Securitate API Key",
+            "desc": "mask_api_key() maschează automat (primele 4 + ultimele 4 caractere)."
+          },
+          {
+            "title": "API Key Safety",
+            "desc": "Auto-masked in logs (first 4 + last 4 chars), exceptions also masked before logging."
+          },
+          {
+            "title": "ContextManager",
+            "desc": "Auto message trimming + LLM summary compression via LLMFactory, no hardcoded models."
+          }
+        ]
+      },
+      {
+        "title": "Baza de cunoștințe RAG",
+        "items": [
+          {
+            "title": "ChromaDB + BM25",
+            "desc": "BD vectorială ChromaDB cu embedding-uri BAAI/bge-large-zh-v1.5. Ensemble Retriever (Vector 0.7 + BM25 0.3)."
+          },
+          {
+            "title": "Fragmentare AST Tree-Sitter",
+            "desc": "Fragmentarea codului după structura AST pentru Python/JS/TS, păstrând integritatea contextului."
+          },
+          {
+            "title": "Sincronizare automată",
+            "desc": "Monitorizare fișiere watchdog cu debounce de 600s. Sincronizare manuală /sync_rag prin Telegram."
+          },
+          {
+            "title": "Versionare TTL",
+            "desc": "Format project_repo_YYYYMMDD, retenție 30 de zile, arhivare înainte de ștergere."
+          }
+        ]
+      },
+      {
+        "title": "Securitate",
+        "items": [
+          {
+            "title": "SafeShell",
+            "desc": "Whitelist, restricționare cale, blocare comenzi distructive, timeout 60s."
+          },
+          {
+            "title": "Protecție injecție",
+            "desc": "shell=True→shell=False, blochează 7 pattern-uri de injecție."
+          },
+          {
+            "title": "Permission Layer",
+            "desc": "per-agent allow/ask/deny + glob patterns. Implicit allow."
+          },
+          {
+            "title": "Git Subcommand Whitelist",
+            "desc": "Allows status/diff/log/add, blocks push/reset/commit. Dict[str, List[str]] format."
+          }
+        ]
+      },
+      {
+        "title": "Funcții avansate de agent",
+        "items": [
+          {
+            "title": "Registru agenți",
+            "desc": "Fiecare agent definește modul (primary/supervisor/subagent) și descrierea. Routing bazat pe descriere."
+          },
+          {
+            "title": "Sesiune copil",
+            "desc": "Până la 3 niveluri de recursivitate. Supervizorul urmărește ciclul de viață, îmbină rezultatele. Operații spawn/resume/abort."
+          },
+          {
+            "title": "Comutare mod",
+            "desc": "Analiza mențiunilor @agent_name cu prioritate mai mare decât descrierea. Aplicarea restricțiilor de mod."
+          },
+          {
+            "title": "Buget de token-uri",
+            "desc": "Cotă de token-uri per conversație cu sumarizare automată sau terminare la depășirea pragului."
+          }
+        ]
+      },
+      {
+        "title": "Instrumente integrate",
+        "items": [
+          {
+            "title": "File Tools",
+            "desc": "read/write/edit/apply_patch cu protecție cale și blocare fișiere sensibile."
+          },
+          {
+            "title": "Search Tools",
+            "desc": "grep (regex) + glob (pathspec .gitignore)."
+          },
+          {
+            "title": "Todowrite",
+            "desc": "CRUD sarcini, persistență în .opencode/todowrite.json."
+          },
+          {
+            "title": "Question Tool",
+            "desc": "Interactive user prompts with header/question/options/multiple support."
+          },
+          {
+            "title": "Custom Tools + MCP",
+            "desc": "ToolRegistry singleton for dynamic registration. MCP HTTP client support."
+          },
+          {
+            "title": "LSP (experimental)",
+            "desc": "6 async LSP tools guarded by LSP_LANGUAGE_SERVERS env var."
+          }
+        ]
+      },
+      {
+        "title": "Interfețe",
+        "items": [
+          {
+            "title": "Bot Telegram",
+            "desc": "Ieșire streaming LangGraph astream, comenzi /start /set_project /sync_rag, tastatură inline, mod dual-channel, trunchiere la 4096 caractere."
+          },
+          {
+            "title": "API de revizuire Git",
+            "desc": "FastAPI POST /git/review, apel automat al hook-ului pre-commit, commit/push atomic cu rollback."
+          },
+          {
+            "title": "Panou de control",
+            "desc": "Frontend web cu autentificare, tabel de sarcini sortabil, bare de progres AC, grafic burndown Chart.js."
+          }
+        ]
+      },
+      {
+        "title": "Async & Performanță",
+        "items": [
+          {
+            "title": "Instrumente Async",
+            "desc": "Toate instrumentele I/O convertite în async def folosind asyncio.to_thread() și httpx.AsyncClient."
+          },
+          {
+            "title": "Cache de lanț",
+            "desc": "Caching per rol pentru template-ul de prompt + lanț pentru a evita reconstrucția la fiecare apel."
+          },
+          {
+            "title": "Ieșire timpurie DAG",
+            "desc": "Limită de 200 de linii în search_tool, cache gitignore pentru reducerea parsării repetate."
+          }
+        ]
+      },
+      {
+        "title": "Testare și verificare",
+        "items": [
+          {
+            "title": "Teste de integrare",
+            "desc": "168 de teste (7 omise pentru Redis). Acoperă fluxuri, routing, memorie, securitate, instrumente, sincronizare DB."
+          },
+          {
+            "title": "Mock Graph",
+            "desc": "Graf de test MockLLM + MemorySaver care nu necesită LLM real sau Redis."
+          },
+          {
+            "title": "Framework de verificare",
+            "desc": "Verificare sistem la nivel de modul prin config/verification_list.yaml cu verificări reale."
+          },
+          {
+            "title": "Verificator AC",
+            "desc": "scripts/verify_ac.py verifică automat criteriile de acceptare cu 4 funcții de verificare."
+          }
+        ]
+      },
+      {
+        "title": "DevOps și implementare",
+        "items": [
+          {
+            "title": "Docker Compose",
+            "desc": "8 servicii: inference-server, redis, bot-service, git-api, coder-worker x2, frontend_api, frontend-react."
+          },
+          {
+            "title": "CI/CD",
+            "desc": "GitHub Actions + Docker Buildx pentru build-uri multi-platformă."
+          },
+          {
+            "title": "Scalare distribuită",
+            "desc": "RedisSaver + coadă de sarcini Coder Worker pentru scalare orizontală."
+          },
+          {
+            "title": "Scripturi",
+            "desc": "13 scripturi: start/stop, build/deploy, descărcare modele, întreținere, verificare."
+          }
+        ]
+      },
+      {
+        "title": "Gestionarea dependențelor",
+        "items": [
+          {
+            "title": "Ierarhia cerințelor",
+            "desc": "requirements-core.txt (18 deps blocate) cu 5 fișiere moștenite pentru instalare bazată pe roluri."
+          },
+          {
+            "title": "pyproject.toml",
+            "desc": "Metadate proiect, grupuri de dependențe opționale, configurare ruff/pytest. requires-python = \">=3.10\"."
+          },
+          {
+            "title": "Type Hints",
+            "desc": "Adnotări de tip în toate nodurile și modulele de bază. Helper-ul get_message_content() elimină 12 duplicate în 8 fișiere."
+          }
+        ]
+      },
+      {
+        "title": "Version Management",
+        "items": [
+          {
+            "title": "Version History",
+            "desc": "Auto-save on edit, keep last 10 versions per file."
+          },
+          {
+            "title": "One-Click Rollback",
+            "desc": "Restore any historical version instantly."
+          },
+          {
+            "title": "Diff Viewer",
+            "desc": "Unified diff view with add/remove highlighting."
+          },
+          {
+            "title": "Agent Nodes",
+            "desc": "PO/PM/QA/Security/Doc/DevOps six specialized nodes with structured output."
+          },
+          {
+            "title": "Multi-Type Review",
+            "desc": "TechSpec, code quality, security, test, five review types with configurable thresholds."
+          },
+          {
+            "title": "Tool Recommender",
+            "desc": "Dynamic tool recommendation by role/task type, showing priority and reason."
+          },
+          {
+            "title": "Dynamic Parallelism",
+            "desc": "Task weight table (CPU/Memory/IO/LLM) + system load monitoring."
+          },
+          {
+            "title": "Workflow Tracing",
+            "desc": "WorkflowTracer records routing decisions, supports Mermaid export."
+          }
+        ]
+      },
+      {
+        "title": "Config Protection",
+        "items": [
+          {
+            "title": "Real-Time Validation",
+            "desc": "Validate before save, show errors and warnings."
+          },
+          {
+            "title": "Health Check",
+            "desc": "View all roles config status with indicator lights."
+          },
+          {
+            "title": "Safe Reset",
+            "desc": "One-click restore to factory template."
+          },
+          {
+            "title": "Error Retry Config",
+            "desc": "Retry count and backoff strategy per error type."
+          },
+          {
+            "title": "Review Threshold",
+            "desc": "Test coverage, security level, code quality params."
+          },
+          {
+            "title": "Tool Panel",
+            "desc": "Recommended tools with grouping, priority and reason."
+          },
+          {
+            "title": "Task Weights",
+            "desc": "Task weight sliders, radar chart visualization."
+          }
+        ]
+      },
+      {
+        "title": "Version Management",
+        "items": [
+          {
+            "title": "Version History",
+            "desc": "Auto-save on edit, keep last 10 versions per file."
+          },
+          {
+            "title": "One-Click Rollback",
+            "desc": "Restore any historical version instantly."
+          },
+          {
+            "title": "Diff Viewer",
+            "desc": "Unified diff view with add/remove highlighting."
+          }
+        ]
+      },
+      {
+        "title": "Config Protection",
+        "items": [
+          {
+            "title": "Real-Time Validation",
+            "desc": "Validate before save, show errors and warnings."
+          },
+          {
+            "title": "Health Check",
+            "desc": "View all roles config status with indicator lights."
+          },
+          {
+            "title": "Safe Reset",
+            "desc": "One-click restore to factory template."
+          }
+        ]
+      }
+    ]
+  },
+  "product": {
+    "hero": {
+      "title": "MindNav CodeAgent",
+      "subtitle": "Sistem inteligent de generare de cod multi-agent",
+      "cta": "Explorează"
+    },
+    "features": {
+      "heading": "Caracteristici principale",
+      "items": [
+        {
+          "title": "Colaborare multi-agent",
+          "desc": "9 agenți specializați (PO, PM, Architect, Coder, Security, QA, Doc, Researcher, DevOps) orchestrați de Supervisor"
+        },
+        {
+          "title": "LLM Factory",
+          "desc": "Interfață unificată pentru OpenAI, NVIDIA NIM, HuggingFace, Ollama/GGUF, OpenRouter cu fallback multi-nivel"
+        },
+        {
+          "title": "Descompunere DAG",
+          "desc": "Descompunerea dinamică a sarcinilor complexe în sub-sarcini paralele; bypass 1-route reduce apelurile LLM de la 9 la ~4"
+        },
+        {
+          "title": "Sandbox de securitate",
+          "desc": "SafeShell: filtrare whitelist, restricționare cale, blocare comenzi distructive, 7 pattern-uri injecție, timeout 60s"
+        },
+        {
+          "title": "Bază de cunoștințe RAG",
+          "desc": "Căutare hibridă ChromaDB + BM25, chunking Tree-Sitter AST, sync automat watchdog, versiune TTL 30 zile"
+        },
+        {
+          "title": "Trei interfețe",
+          "desc": "Telegram Bot (streaming/tastatură/dual-channel), Git Review API (pre-commit hook), Web Dashboard (burndown/AC)"
+        }
+      ]
+    },
+    "roles": {
+      "heading": "9 roluri de agenți",
+      "desc": "Flux de lucru implicit: User → PO → PM → Architect → Coder → Security → QA → DevOps → Doc"
+    },
+    "arch": {
+      "heading": "Arhitectură",
+      "desc": "Rutare centralizată Supervisor, colaborare agenți specializați, strat unificat Tools"
+    },
+    "tech": {
+      "heading": "Stack tehnologic"
+    },
+    "advanced": {
+      "heading": "Advanced Features (v2.0)",
+      "items": [
+        {
+          "title": "Semantic Routing",
+          "desc": "Intent-based vector similarity matching, 1-route bypass + route_optimization config"
+        },
+        {
+          "title": "Error Handling",
+          "desc": "TRANSIENT→exponential backoff, PERMANENT→escalate, VALIDATION→correct, max 5 retries"
+        },
+        {
+          "title": "Agent Customization",
+          "desc": "6 nodes with structured output, Security OWASP scan, DevOps 4-stage deployment"
+        },
+        {
+          "title": "Multi-Type Review",
+          "desc": "TechSpec/code quality/security/test coverage/documentation 5 reviewers"
+        },
+        {
+          "title": "Tool Recommendation",
+          "desc": "Role+task+state based tool recommendation, PermissionChecker integration"
+        },
+        {
+          "title": "Dynamic Parallelism",
+          "desc": "TaskWeight defines 10 task types, SystemLoadMonitor adjusts"
+        },
+        {
+          "title": "Workflow Tracing",
+          "desc": "Mermaid flowchart export, 10 debug API endpoints"
+        }
+      ]
+    }
+  },
+  "guide": {
+    "heading": "Pornire rapidă",
+    "tabs": {
+      "pip": "Instalare Python",
+      "docker": "Deploy Docker"
+    },
+    "pip": {
+      "title": "Configurare Python locală",
+      "steps": [
+        {
+          "title": "Instalează dependențele",
+          "code": "pip install -r requirements-bot.txt"
+        },
+        {
+          "title": "Descarcă modelul",
+          "code": "./scripts/download_model.sh\nollama pull qwen2.5-coder:7b"
+        },
+        {
+          "title": "Configurează mediul",
+          "code": "cp .env.example .env"
+        },
+        {
+          "title": "Pornește serviciile",
+          "code": "./scripts/start_all.sh"
+        },
+        {
+          "title": "Instalează Git Hook (opțional)",
+          "code": "ln -s ../../scripts/pre-commit-review.sh .git/hooks/pre-commit"
+        }
+      ]
+    },
+    "docker": {
+      "title": "Docker Compose un-clic",
+      "steps": [
+        {
+          "title": "Cerințe",
+          "code": "docker --version"
+        },
+        {
+          "title": "Configurare",
+          "code": "cp .env.example .env"
+        },
+        {
+          "title": "Pornire",
+          "code": "./scripts/start_all.sh"
+        },
+        {
+          "title": "Verificare",
+          "code": "✅ Sistem pornit"
+        }
+      ]
+    },
+    "note": "8 servicii",
+    "config_heading": "Pași următori",
+    "config_items": [
+      {
+        "title": "Funcții",
+        "link": "#/features",
+        "desc": "Lista funcțiilor"
+      },
+      {
+        "title": "Documentație",
+        "link": "#/docs",
+        "desc": "Referință .env, structura agents.yaml"
+      }
+    ]
+  },
+  "docs": {
+    "heading": "Configurare și utilizare",
+    "desc": "Variabile .env, structura config/agents.yaml, referință scripturi, ghid de implementare",
+    "sections": [
+      {
+        "title": "Variabile .env",
+        "desc": ".env stochează doar secrete (chei API). Configurarea modelului se face în config/agents.yaml",
+        "table": {
+          "headers": [
+            "Variabilă",
+            "Scop",
+            "Exemplu"
+          ],
+          "rows": [
+            [
+              "NVIDIA_API_KEY",
+              "Cheie API NVIDIA NIM (referențiată de nvidia:)",
+              "nvapi-xxx"
+            ],
+            [
+              "HF_API_KEY",
+              "Cheie API HuggingFace Inference (referențiată de hf:)",
+              "hf_xxx"
+            ],
+            [
+              "TAVILY_API_KEY",
+              "Cheie API Tavily Search",
+              "tvly-xxx"
+            ],
+            [
+              "TELEGRAM_BOT_TOKEN",
+              "Token Bot Telegram",
+              "123:ABC"
+            ],
+            [
+              "TELEGRAM_CHAT_ID",
+              "ID chat permis",
+              "-100123456"
+            ],
+            [
+              "TELEGRAM_REPORT_CHANNEL_ID",
+              "ID canal raport",
+              "-100789012"
+            ],
+            [
+              "LSP_LANGUAGE_SERVERS",
+              "Căi server LSP (experimental)",
+              "{\"python\": \"pylsp\"}"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Structura config/agents.yaml",
+        "desc": "Configurarea modelului, definiții de roluri, optimizarea rutei, setări RAG",
+        "code": "providers:\n  nvidia:\n    api_url: https://integrate.api.nvidia.com/v1\n  hf:\n    api_url: https://api-inference.huggingface.co/v1\n\nagents:\n  <role>:\n    role: <name>\n    model: nvidia:<model_name>\n    fallback:\n      - nvidia:<fallback_model>\n    system_prompt: >\n      <prompt text>\n    authorized_skills:\n      - <skill_name>\n\nroute_optimization:\n  enable_skip_llm_for_single_route: true\n  default_to_non_pm_when_two_options: true\n\nsupervisor_workflow:\n  default_next: \"PO\"\n  transitions:\n    <sender>: [<allowed_next_nodes>]\n\nrag_config: ...\ngit_audit_policy: ...\nmemory_policy: ..."
+      },
+      {
+        "title": "Optimizarea rutei",
+        "items": [
+          {
+            "title": "enable_skip_llm_for_single_route",
+            "desc": "Omite apelul LLM când există o singură opțiune de rută. PO, Architect, Security, Doc, Researcher, DevOps sunt cu 1 rută, zero apeluri LLM."
+          },
+          {
+            "title": "default_to_non_pm_when_two_options",
+            "desc": "Când 2 opțiuni includ PM, se alege implicit non-PM pentru a reduce implicarea inutilă a PM."
+          },
+          {
+            "title": "Impact",
+            "desc": "Apelurile LLM reduse de la 9 la ~4 pe rundă de flux de lucru."
+          }
+        ]
+      },
+      {
+        "title": "Configurație RAG",
+        "code": "rag_config:\n  collection_name: <project>\n  repo_path: <path>\n  persist_directory: data/chroma_db\n  chunk_size: 500\n  chunk_overlap: 50\n  retriever_k: 4\n  embedding_model: BAAI/bge-large-zh-v1.5"
+      },
+      {
+        "title": "Configurație memorie",
+        "code": "memory_policy:\n  session_ttl_seconds: 86400\n  max_history_tokens: 4000\n  compression_threshold: 3000\n  redis_url: redis://localhost:6379"
+      },
+      {
+        "title": "Politica de audit Git",
+        "code": "git_audit_policy:\n  allowed_commands:\n    - status\n    - diff\n    - log\n    - add\n    - commit\n    - push\n  atomic_push: true\n  rollback_on_failure: true"
+      },
+      {
+        "title": "Referință scripturi",
+        "desc": "13 scripturi în directorul scripts/",
+        "items": [
+          {
+            "title": "start_all.sh",
+            "desc": "Pornire Docker Compose cu un singur clic (8 servicii), încarcă automat ~/.env → ./.env, ieșire env mascată."
+          },
+          {
+            "title": "stop_all.sh",
+            "desc": "Oprește toate serviciile Docker."
+          },
+          {
+            "title": "start_dev.sh",
+            "desc": "Pornire mod dezvoltare."
+          },
+          {
+            "title": "build.sh",
+            "desc": "Script de construcție."
+          },
+          {
+            "title": "update-pages.sh",
+            "desc": "Actualizează pagina produsului la gh-pages."
+          },
+          {
+            "title": "download_model.sh",
+            "desc": "Descarcă modelul local GGUF."
+          },
+          {
+            "title": "pre-commit-review.sh",
+            "desc": "Git pre-commit hook, apelează automat Git Review API."
+          },
+          {
+            "title": "verify_ac.py",
+            "desc": "Verificare automată AC cu 4 funcții de verificare substanțiale."
+          },
+          {
+            "title": "memory_consolidation_cron.py",
+            "desc": "Script cron de consolidare a memoriei."
+          },
+          {
+            "title": "skill_maintenance_cron.py",
+            "desc": "Script cron de întreținere a abilităților."
+          },
+          {
+            "title": "restart_frontend.sh",
+            "desc": "Repornește tabloul de bord frontend."
+          },
+          {
+            "title": "start_frontend.sh",
+            "desc": "Pornește tabloul de bord frontend."
+          },
+          {
+            "title": "run_production.py",
+            "desc": "Script Python mod producție."
+          }
+        ]
+      },
+      {
+        "title": "Servicii Docker",
+        "desc": "docker-compose.yml definește 8 servicii",
+        "table": {
+          "headers": [
+            "Serviciu",
+            "Descriere",
+            "Port"
+          ],
+          "rows": [
+            [
+              "inference-server",
+              "inferență llama.cpp",
+              "8000"
+            ],
+            [
+              "redis",
+              "DB Redis în memorie",
+              "6379"
+            ],
+            [
+              "bot-service",
+              "Bot Telegram",
+              "-"
+            ],
+            [
+              "git-api",
+              "Git Review FastAPI",
+              "8001"
+            ],
+            [
+              "coder-worker (x2)",
+              "Sarcini Coder Worker",
+              "-"
+            ],
+            [
+              "frontend_api",
+              "API Backend",
+              "18080"
+            ],
+            [
+              "frontend-react",
+              "Pagină statică produs",
+              "443"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Pipeline CI/CD",
+        "desc": "GitHub Actions: push → lint → test → build → deploy",
+        "code": "# .github/workflows/\n- python lint (ruff)\n- pytest (168 teste)\n- Docker Buildx build\n- gh-pages deploy (frontend)"
+      },
+      {
+        "title": "Rularea testelor",
+        "desc": "Stare curentă: 168 trecute, 7 omise, 0 eșuate, 0 erori",
+        "code": "# Rulează toate testele\npytest tests/ -v\n\n# Rulează grupuri specifice de teste\npytest tests/test_security.py -v    # Securitate (22 teste)\npytest tests/test_file_tool.py -v   # Instrumente fișiere (14 teste)\npytest tests/test_permission.py -v  # Permisiuni (9 teste)\n\n# Rulează framework-ul de verificare\npython engine/tests/verify_all.py\n\n# Rulează verificarea AC\npython scripts/verify_ac.py"
+      },
+      {
+        "title": "Referință rapidă Docker",
+        "code": "# Pornire\n./scripts/start_all.sh\n\n# Oprire\ndocker compose -f docker-compose.yml down\n\n# Vizualizează log-urile\ndocker compose logs -f bot-service\ndocker compose logs -f coder-worker\n\n# Repornește un singur serviciu\ndocker compose restart git-api\n\n# Reconstruiește și pornește\ndocker compose up -d --build"
+      }
+    ]
+  },
+  "app": {
+    "name": "Română",
+    "nav": {
+      "product": "Funcții",
+      "guide": "Ghid",
+      "docs": "Documente"
+    },
+    "footer": "Framework multi-agent bazat pe LangGraph"
+  }
+}
