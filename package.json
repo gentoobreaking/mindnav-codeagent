@@ -13,16 +13,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/openclawchen8-lgtm/mindnav-codeagent.git"
+    "url": "git+https://github.com/gentoobreaking/mindnav-codeagent.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/openclawchen8-lgtm/mindnav-codeagent/issues"
+    "url": "https://github.com/gentoobreaking/mindnav-codeagent/issues"
   },
-  "homepage": "https://github.com/openclawchen8-lgtm/mindnav-codeagent#readme",
+  "homepage": "https://github.com/gentoobreaking/mindnav-codeagent#readme",
   "dependencies": {
     "gh-pages": "^6.3.0"
   }
